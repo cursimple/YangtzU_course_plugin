@@ -2,8 +2,8 @@
   "id": "yangtzeu-eams-js-v1",
   "name": "长江大学教务",
   "publisher": "Class Schedule Viewer",
-  "version": "1.0.41",
-  "versionCode": 1041,
+  "version": "1.0.42",
+  "versionCode": 1042,
   "apiVersion": 2,
   "entry": "main.js",
   "startUrl": "https://atrust.yangtzeu.edu.cn:4443/",
@@ -94,6 +94,7 @@
     "entry": "ui/home.js",
     "page": "ui/home.html",
     "runUrl": "https://jwc3-yangtzeu-edu-cn-s.atrust.yangtzeu.edu.cn/eams/home.action",
-    "loginUrl": "https://atrust.yangtzeu.edu.cn:4443/"
+    "loginUrl": "https://atrust.yangtzeu.edu.cn:4443/",
+    "backgroundRefresh": true
   }
 }

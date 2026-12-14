@@ -1,169 +1,36 @@
-# 🎓 Class Schedule Viewer · Yangtze University Plugin
+# CurSimple · Yangtze University academic plugin
 
-<div align="center">
+[简体中文](README.md) · [繁體中文](README_zh-TW.md) · [English](README_EN.md)
 
-![Version](https://img.shields.io/badge/version-1.0.41-blue)
-![License](https://img.shields.io/badge/license-MIT-green)
-![Platform](https://img.shields.io/badge/platform-Android-lightgrey)
+Import your Yangtze University EAMS timetable into CurSimple. The plugin home page provides student records, grades, study plans, credit progress, and exam information. Use your Yangtze University account and follow the academic system’s prompts for the ATrust gateway and university sign-in. You need a network connection that can reach the academic system.
 
-**Automatically fetch course schedule from Yangtze University EAMS System**
+## Install and import a timetable
 
-[中文文档](README.md) · [Report Issues](../../issues) · [Request Features](../../issues)
+1. Search for Yangtze University in the CurSimple plugin market or download the ZIP from [Releases](https://github.com/cursimple/YangtzU_course_plugin/releases) and import it from the Plugins screen.
+2. Open the academic system import option in the timetable, select Yangtze University, and sign in.
+3. Open the correct semester and check the courses, weeks, periods, and rooms before confirming. If the page offers multiple study plans, select the timetable you need and tap **Upload timetable**. Use the same action if automatic import keeps waiting.
 
-</div>
+## Plugin home
 
----
+Open **Plugin home** from the installed plugin card. Sign in to query the available sections. If an automatic query returns an incomplete result, choose the filters on the academic page and use **Save current query**. The plugin saves the last successful result and its timestamp separately for each account and reads the local copy on reopening. The cache is encrypted and can be cleared from the home page. On compatible CurSimple versions, queries continue after you leave the page. Background refresh pauses when a session expires and resumes after sign-in.
 
-## ✨ Features
+**Plugin settings** can hide empty midday or evening rows in timetables imported by this plugin that match the university’s eight-row period layout. Rows with classes remain visible. For compatible timetables from older plugin versions, confirm the source in Plugin settings to enable the controls.
 
-- 🔄 **Auto Sync** - Automatically fetch schedule via ATrust + EAMS session
-- 🔐 **Secure Auth** - Support Yangtze University CAS authentication
-- 📅 **Complete Schedule** - Retrieve all semester course data
-- ⏰ **Precise Timing** - Include time slots, locations, and teacher info
-- 🎯 **Smart Parsing** - Auto-detect course details and weekly arrangements
-- 🏫 **Plugin Home** - Query student details, grades, curriculum, and credit progress
-- 💾 **Offline Results** - Encrypted, account-scoped snapshots; only explicit queries and refreshes connect
+## 1.0.42 screenshots
 
-## 📋 Prerequisites
+These screenshots show the plugin home and grades screens in 1.0.42 using sample data. The package includes localized screenshots so release-note images are available offline.
 
-- **Class Schedule Viewer** App installed
-- Yangtze University EAMS account
-- Campus network or VPN access
+<img src="plugin-packages/yangtzeu-eams/assets/releases/en/home.webp" alt="Plugin home" width="250">
+<img src="plugin-packages/yangtzeu-eams/assets/releases/en/grades.webp" alt="Grades" width="250">
 
-## 🚀 Quick Start
+## Build and test locally
 
-### 1. Install Plugin
-
-Download the latest plugin package (`.zip` file) from the [Releases](../../releases) page, then import it into the Class Schedule Viewer App.
-
-### 2. Authentication
-
-After opening the plugin, you will be redirected to the Yangtze University CAS login page. Enter your student ID and password to complete authentication.
-
-### 3. Sync Schedule
-
-Once logged in, the plugin will automatically:
-- Navigate to EAMS course homepage
-- Capture course metadata
-- Fetch detailed course info for each week
-- Generate and commit schedule draft
-
-## 📖 Usage Guide
-
-### Plugin Home
-
-Open **Plugin home** above **Plugin settings** on the installed plugin card.
-
-- Sign in through the gateway and academic system, then check the login status.
-- Student details, grades, curriculum, and credit progress each retain their last successful result and timestamp.
-- If an automatic query cannot read the complete result, open the academic page, select the query filters, and use **Save current query**.
-- Reopening the home page reads local data without an automatic refresh. Failed refreshes retain the previous result.
-- Accounts and installation sources have separate caches. Saved account details, credential storage, and login verification are shown separately.
-- Results are encrypted on this device and can be removed with **Clear home cache**.
-
-For development tests, run `npm ci` followed by `npm test`.
-
-### Supported Login Methods
-
-| Method | Description |
-|--------|-------------|
-| CAS Authentication | Login with student ID + password |
-| WeChat QR Code | Scan QR code via WeChat |
-| ATrust Verification | Auto-handle ATrust secondary verification |
-
-### Course Information
-
-| Field | Description |
-|-------|-------------|
-| Course Title | Full course name |
-| Teacher | Instructor name |
-| Location | Classroom/Lab |
-| Time | Day of week + time slot |
-| Weeks | Week range |
-
-### Time Slot Reference
-
-| Slot | Time |
-|------|------|
-| Period 1 | 08:00 - 09:35 |
-| Period 2 | 10:05 - 11:40 |
-| Noon Class | 12:00 - 13:35 |
-| Period 3 | 14:00 - 15:35 |
-| Period 4 | 16:05 - 17:40 |
-| Evening Class | 18:00 - 18:45 |
-| Period 5 | 19:00 - 20:35 |
-| Period 6 | 20:45 - 22:20 |
-
-## 🔧 FAQ
-
-### Q: Shows "Waiting for Authentication" after login?
-A: Make sure you entered the correct student ID and password, or try reopening the plugin.
-
-### Q: Schedule data is incomplete?
-A: The plugin will auto-retry fetching. If still incomplete, check your network connection and tap the "Resync" button.
-
-### Q: "Please don't click too fast" message?
-A: This is EAMS rate limiting. The plugin will automatically wait and retry. Please be patient.
-
-### Q: Cannot access EAMS system?
-A: Ensure you're connected to campus network or VPN, and verify your account status is active.
-
-## 📁 Project Structure
-
-```
-plugin-packages/
-└── yangtzeu-eams/
-    ├── manifest.json      # Plugin configuration
-    ├── main.js            # Main program logic
-    ├── checksums.json     # Checksum info
-    ├── assets/            # Static assets
-    ├── datapack/
-    │   └── timing.json    # Schedule timing config
-    ├── models/            # Data models
-    └── ui/
-        └── schedule.json  # UI configuration
+```sh
+npm ci
+npm test
+npm run pack
 ```
 
-## 🛠️ Development
+The installable ZIP and the market’s `manifest.json` are written to `dist/`. The packer embeds images from `assets/releases/` into the plugin home page and recalculates package checksums. On Windows, `scripts/pack-plugin.ps1` runs the same packer.
 
-### Build Plugin Package
-
-```powershell
-# Windows PowerShell
-.\scripts\pack-plugin.ps1
-```
-
-Build output will be in the `dist/` directory.
-
-### Technical Details
-
-- **Web Engine**: System WebView / Chromium
-- **Data Capture**: Session-based HTTP packet capture
-- **Authentication**: ATrust + CAS unified auth
-- **Concurrency**: 2 concurrent requests by default to avoid rate limiting
-
-## 📄 License
-
-This project is licensed under the [MIT License](LICENSE).
-
-## 🤝 Contributing
-
-Issues and Pull Requests are welcome!
-
-## 🙏 Acknowledgments
-
-Thanks to Yangtze University EAMS for providing the data interface.
-
----
-
-<div align="center">
-
-**Class Schedule Viewer** © [cursimple](https://github.com/cursimple) · Made with ❤️
-
-</div>
-
-## Timetable display settings
-
-With the paired local CurSimple build and plugin 1.0.35, tap the separate Plugin settings button on the installed plugin card to control midday and evening rows. Both switches default on. Empty rows can be removed; occupied rows stay visible. Switches update the current local timetable immediately, without importing or syncing again. Only timetables imported by this plugin with the complete eight-row Yangtze University format, including midday and evening rows, qualify. Other sources, incomplete formats and legacy timetables without a recorded importer keep all rows visible; the last selected plugin is never treated as proof of origin. For an older plugin import, use Confirm legacy source once in Plugin settings to enable the switches after the complete format check, without signing in or reimporting. The reversible display link belongs only to the reviewed timetable. These settings affect display only and retain course, period-time and reminder data.
-
-After about five seconds without automatic import on the timetable page, Upload schedule is offered and page controls remain available. Incomplete runs retry at the declared interval without duplicating active imports; manual upload waits for a ready draft. Primary and minor grids map periods separately, splitting weekdays and disjoint ranges and respecting row spans and course-list column order.
+For a login or import issue, include the CurSimple version, plugin version, and affected screen. Remove names, student IDs, and other personal data before posting in [Issues](https://github.com/cursimple/YangtzU_course_plugin/issues). This project is licensed under the [MIT License](LICENSE).

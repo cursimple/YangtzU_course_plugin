@@ -72,7 +72,7 @@ function open(options = {}) {
           let value = {};
           try {
             switch (method) {
-              case "init": value = { locale: "zh-CN", pluginName: "长江大学教务插件", theme: { primary: "#2e7d5b" }, credentialsSaved: options.credentialsSaved ?? true, runOrigin: RUN_ORIGIN }; break;
+              case "init": value = { locale: "zh-CN", pluginName: "长江大学教务插件", theme: { primary: "#2e7d5b" }, credentialsSaved: options.credentialsSaved ?? true, runOrigin: RUN_ORIGIN, ...options.init }; break;
               case "saveLogin": value = { credentialsSaved: true }; break;
               case "probe": value = options.probe || { online: true, reachable: true }; break;
               case "storageGet": value = { value: store[parsed.key] ?? null }; break;
@@ -81,6 +81,7 @@ function open(options = {}) {
                 store[parsed.key] = parsed.value; break;
               case "storageRemove": delete store[parsed.key]; break;
               case "run": value = options.run ? options.run(parsed) : { loggedIn: true, account: ACCOUNT, section: GRADES }; break;
+              case "refreshHome": value = options.refreshHome?.(parsed, store) || {}; break;
               default: break;
             }
           } catch (failure) {
@@ -111,7 +112,7 @@ const text = (h) => h.doc.getElementById("app").textContent;
 const callsTo = (dom, method) => dom.calls.filter((c) => c.method === method);
 
 test("the page calls only the host commands the host answers", () => {
-  const allowed = ["init", "run", "storageGet", "storageSet", "storageRemove", "clearCredentials", "openLogin", "closeLogin", "setLoginMessage", "saveLogin", "setLoginBusy", "probe", "navigateLogin"];
+  const allowed = ["init", "run", "refreshHome", "storageGet", "storageSet", "storageRemove", "clearCredentials", "openLogin", "openPreview", "closeLogin", "setLoginMessage", "saveLogin", "setLoginBusy", "probe", "navigateLogin"];
   const called = [...page.matchAll(/callPage\(\s*"([^"]+)"/g)].map((m) => m[1]);
   assert.ok(called.length >= 8, "page should call the host");
   for (const name of called) assert.ok(allowed.includes(name), `unknown host command: ${name}`);
@@ -186,6 +187,31 @@ test("refreshing a section runs the sync and stores the new section", async () =
   assert.equal(run.args.action.sectionId, "grades");
   const saved = JSON.parse(dom.store.state);
   assert.equal(saved.accounts.a.sections.grades.section.rows.length, 2);
+});
+
+test("a partial dark host palette keeps the filter rail on the supplied surface", async () => {
+  const theme = { background: "#111820", surfaceContainerLow: "#1c2a38" };
+  const dom = open({ store: { state: SAVED() }, init: { theme } });
+  await until(() => text(dom).includes("示例同学"));
+  assert.equal(dom.doc.documentElement.dataset.theme, "dark");
+  assert.equal(dom.doc.documentElement.style.getPropertyValue("--surfaceContainer"), theme.surfaceContainerLow);
+});
+
+test("the visible controls are unique and long histories keep all semester filters", async () => {
+  const section = { ...GRADES, rows: Array.from({ length: 14 }, (_, index) =>
+    [`课程${index}`, "80", "2", `${2000 + index}-${2001 + index} 1`]) };
+  const dom = open({ store: { state: SAVED(section) } });
+  await until(() => text(dom).includes("示例同学"));
+  assert.equal(dom.doc.querySelectorAll('[data-act="open"][data-v="grades"]').length, 1);
+  dom.doc.querySelector('[data-act="open"][data-v="grades"]').click();
+  assert.equal(dom.doc.querySelectorAll('[data-act="toggle"]').length, 14);
+  assert.equal(dom.doc.querySelectorAll('[data-act="filter"]').length, 15);
+  assert.ok(dom.doc.querySelector('.sub-nav [data-act="signin"]'));
+  const oldest = dom.doc.querySelector('[data-act="filter"][data-v="2000-2001 1"]');
+  oldest.click();
+  assert.equal(oldest.getAttribute("aria-pressed"), "true");
+  assert.equal(dom.doc.querySelectorAll('[data-act="toggle"]').length, 1);
+  assert.equal(dom.doc.querySelector(".record-title").textContent, "课程0");
 });
 
 test("the search box narrows the rows and keeps its focus", async () => {
@@ -672,6 +698,27 @@ const openGrades = async (h) => {
   h.doc.querySelector('[data-act="open"][data-v="grades"]').click();
 };
 
+test("cached grades stay readable while an automatic host refresh is running", async () => {
+  let finish;
+  const pending = new Promise((resolve) => { finish = resolve; });
+  const h = open({ store: { state: SAVED() }, init: { backgroundRefresh: true, homeRefreshing: true },
+    refreshHome: (request, store) => {
+      assert.equal(request.joinOnly, true);
+      return pending.then(() => {
+        store.state = SAVED({ ...GRADES, rows: [["已更新成绩", "90", "2", "2025-2026-2"]] });
+        return { failures: {} };
+      });
+    },
+  });
+  await openGrades(h);
+  assert.match(text(h), /数据库原理/);
+  assert.equal(h.doc.querySelector(".loading-indicator"), null);
+  assert.equal(callsTo(h, "probe").length, 0);
+  finish();
+  await until(() => text(h).includes("已更新成绩"));
+  assert.equal(callsTo(h, "refreshHome").length, 1);
+});
+
 test("refresh checks the system first and does not query when it cannot be reached", async () => {
   const old = SAVED();
   const h = open({ store: { state: old }, probe: { online: true, reachable: false }, run: everySection });
@@ -922,8 +969,9 @@ test("plugin release notes open offline with their own version and return to the
   button.click();
   assert.equal(h.win.__CurSimpleComponentHasBack, true);
   assert.match(text(h), /插件更新日志/);
+  assert.match(text(h), /1\.0\.42/);
   assert.match(text(h), /1\.0\.41/);
-  assert.match(text(h), /已发布/);
+  assert.match(text(h), /当前版本/);
   assert.match(text(h), /开学日期/);
   assert.equal(h.calls.length, before, "reading notes never calls the host or school");
   h.win.dispatchEvent(new h.win.Event("cursimple-back"));
@@ -943,5 +991,113 @@ test("plugin release notes provide all three locales without an app announcement
     assert.ok(h.doc.querySelectorAll('.release-card li').length >= 5);
     assert.doesNotMatch(text(h), /undefined|v0\.8\.2/);
     assert.ok(h.doc.querySelector('[data-act="back"]'));
+    const images = [...h.doc.querySelectorAll('.release-image')];
+    assert.equal(images.length, 2);
+    for (const image of images) {
+      const source = image.getAttribute("src");
+      assert.match(source, new RegExp(`^\\.\\./assets/releases/${locale}/(?:home|grades)\\.webp$`));
+      const file = new URL(source, new URL("../plugin-packages/yangtzeu-eams/ui/home.html", import.meta.url));
+      const bytes = await readFile(file);
+      assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
+    }
   }
+});
+
+test("preview portal button opens full-screen host preview when supported and falls back on older hosts", async () => {
+  const h = open({ init: { previewSupported: true } });
+  await until(() => h.doc.querySelector('[data-act="preview"]'));
+  h.doc.querySelector('[data-act="preview"]').click();
+  await until(() => callsTo(h, "openPreview").length === 1);
+  assert.equal(callsTo(h, "openPreview")[0].args.title, "预览教务系统");
+
+  const legacy = open({ init: { previewSupported: false } });
+  await until(() => legacy.doc.querySelector('[data-act="preview"]'));
+  legacy.doc.querySelector('[data-act="preview"]').click();
+  await until(() => callsTo(legacy, "openLogin").length === 1);
+  assert.equal(callsTo(legacy, "openLogin")[0].args.title, "预览教务系统");
+});
+
+test("credentialsChanged host event synchronizes saved-password state on the plugin home page", async () => {
+  const h = open({ store: { state: SAVED() }, credentialsSaved: true });
+  await until(() => text(h).includes("账号密码已加密保存"));
+  assert.ok(h.doc.querySelector('.footer-tools [data-act="clear-creds"]'));
+  h.win.CurSimplePage.__emit("credentialsChanged", JSON.stringify({ credentialsSaved: false }));
+  await until(() => text(h).includes("未保存账号密码"));
+  assert.equal(h.doc.querySelector('.footer-tools [data-act="clear-creds"]'), null);
+});
+
+test("grades prioritize the current semester first in chips, records and clickable semester summary", async () => {
+  const section = {
+    id: "grades",
+    columns: ["课程名称", "学年学期", "学分", "总评成绩", "绩点"],
+    rows: [
+      ["大学英语", "2024-2025 1", "2", "84", "3.4"],
+      ["高等数学", "2024-2025 2", "4", "88", "3.8"],
+      ["数据结构", "2025-2026 1", "3.5", "92", "4.2"],
+      ["操作系统", "2025-2026 2", "3", "95", "4.5"],
+    ],
+    summary: [],
+    semesterSummary: {
+      title: "学年学期汇总",
+      columns: ["学年度", "学期", "门数", "学分", "绩点"],
+      rows: [
+        ["2024-2025", "1", "8", "18", "3.6"],
+        ["2025-2026", "2", "6", "15", "4.4"],
+        ["在校汇总", "", "28", "68", "4.0"],
+      ],
+    },
+    message: "",
+  };
+  const h = open({ store: { state: SAVED(section) } });
+  await openGrades(h);
+  const chipValues = [...h.doc.querySelectorAll('.chips-scroll .chip')].map((el) => el.getAttribute("data-v"));
+  assert.deepEqual(chipValues, ["", "2025-2026 2", "2025-2026 1", "2024-2025 2", "2024-2025 1"]);
+  assert.match(h.doc.querySelector('.chips-scroll .chip[data-v="2025-2026 2"]').textContent, /本学期/);
+
+  const titles = [...h.doc.querySelectorAll('.record-title')].map((el) => el.textContent);
+  assert.deepEqual(titles, ["操作系统", "数据结构", "高等数学", "大学英语"]);
+
+  const summaryButtons = [...h.doc.querySelectorAll('.semester-item')];
+  assert.match(summaryButtons[0].textContent, /在校汇总/);
+  assert.match(summaryButtons[1].textContent, /2025-2026 第2学期/);
+  assert.match(summaryButtons[1].textContent, /本学期/);
+
+  summaryButtons[1].click();
+  assert.deepEqual([...h.doc.querySelectorAll('.record-title')].map((el) => el.textContent), ["操作系统"]);
+  h.doc.querySelectorAll('.semester-item')[0].click();
+  assert.equal(h.doc.querySelectorAll('.record-title').length, 4);
+});
+
+test("exams show exam time preview list on plugin home and structured chronological cards inside My Exams", async () => {
+  const saved = JSON.parse(SAVED());
+  saved.accounts.a.sections.exams = {
+    savedAt: Date.now(),
+    section: {
+      id: "exams",
+      columns: ["课程名称", "考试日期", "考试时间", "考试地点", "座位号", "考试类别"],
+      rows: [
+        ["高等数学", "2024-01-10", "08:30-10:30", "教学楼 101", "12", "期末"],
+        ["计算机网络", "2099-06-25", "14:30-16:30", "西校区 1-204", "07", "期末"],
+        ["操作系统", "2099-06-20", "08:30-10:30", "信息楼 302", "18", "期末"],
+        ["体育理论", "", "", "", "", "考查"],
+      ],
+      summary: [],
+      message: "",
+    },
+  };
+  const h = open({ store: { state: JSON.stringify(saved) } });
+  await until(() => h.doc.querySelector('.exam-preview-list'));
+  const previewNames = [...h.doc.querySelectorAll('.exam-preview-name')].map((el) => el.textContent);
+  // Upcoming nearest first, then unscheduled; limited to 3 on home with "view all 4" footer.
+  assert.deepEqual(previewNames, ["操作系统", "计算机网络", "体育理论"]);
+  assert.match(h.doc.querySelector('.exam-preview-list').textContent, /2099-06-20 08:30-10:30/);
+  assert.match(h.doc.querySelector('.exam-preview-more').textContent, /查看全部 4 场考试/);
+
+  h.doc.querySelector('[data-act="open"][data-v="exams"]').click();
+  const examTitles = [...h.doc.querySelectorAll('.record-title')].map((el) => el.textContent);
+  assert.deepEqual(examTitles, ["操作系统", "计算机网络", "体育理论", "高等数学"]);
+  assert.match(h.doc.querySelectorAll('.exam-time-row')[0].textContent, /2099-06-20 08:30-10:30/);
+  assert.match(h.doc.querySelectorAll('.record-card')[0].textContent, /信息楼 302/);
+  assert.match(h.doc.querySelectorAll('.record-card')[0].textContent, /座位 18/);
+  assert.match(h.doc.querySelectorAll('.exam-badge')[3].textContent, /已结束/);
 });

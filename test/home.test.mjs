@@ -16,6 +16,50 @@ const gradeTable = `<table><tr><th>序号</th><th>课程名称</th><th>总评成
 const ctx = { settings: { language: "zh-CN" }, action: {} };
 const origin = "https://jwc3-yangtzeu-edu-cn-s.atrust.yangtzeu.edu.cn";
 
+test("a batch shares the initial and final identity reads and preserves partial successes", async () => {
+  const calls = [];
+  const result = await home.sync({
+    ...ctx, action: { homeRefresh: "read", sectionIds: ["grades", "overview", "credits"] },
+    network: { fetch: async (url) => {
+      const path = new URL(url).pathname;
+      calls.push(path);
+      const pages = {
+        "/eams/home.action": header,
+        "/eams/teach/grade/course/person.action": gradeTable,
+        "/eams/stdDetail.action": "<table><tr><td>学号：</td><td>2099000001</td></tr></table>",
+      };
+      return { ok: path in pages, status: path in pages ? 200 : 503, text: async () => pages[path] || "" };
+    } },
+  });
+  assert.deepEqual(Object.keys(result.sections).sort(), ["grades", "overview"]);
+  assert.equal(result.failures.credits, "query_failed");
+  assert.equal(calls.filter((path) => path === "/eams/home.action").length, 2);
+  assert.equal(calls.length, 5, "no per-section home fetches or retries");
+});
+
+test("the offline merge rejects another account and retains previous non-empty sections", async () => {
+  const account = home.parseHomeAccount(header);
+  const previousGrade = home.parseSectionPage(gradeTable, "grades", ctx);
+  const stored = JSON.stringify({
+    activeAccountId: account.id,
+    accounts: { [account.id]: { account, verifiedAt: 1, sections: { grades: { savedAt: 1, section: previousGrade } } } },
+  });
+  let value;
+  const state = { get: () => stored, set: (_, next) => { value = JSON.parse(next); } };
+  const merge = (snapshot) => home.sync({ ...ctx, state, action: { homeRefresh: "merge", snapshot } });
+  const rejected = await merge({ loggedIn: true, account: { ...account, id: "different" }, sections: {}, failures: {} });
+  assert.deepEqual(rejected, { pause: true, error: "account_changed" });
+  assert.equal(value.accounts[account.id].loginIssue, "login_expired");
+  assert.deepEqual(value.accounts[account.id].sections.grades.section, previousGrade);
+  const partial = await merge({ loggedIn: true, account, sections: {
+    grades: { ...previousGrade, rows: [] },
+    overview: { columns: ["姓名", "内容"], rows: [[account.name, account.school]] },
+  }, failures: {} });
+  assert.equal(partial.error, "empty_result");
+  assert.equal(value.accounts[account.id].sections.grades.savedAt, 1);
+  assert.ok(value.accounts[account.id].sections.overview.savedAt > 1);
+});
+
 test("account identity must come from a signed-in student header", () => {
   assert.deepEqual(home.parseHomeAccount(header), { id: "2099000001", number: "2099000001", name: "测试同学", school: "长江大学" });
   assert.equal(home.parseHomeAccount("<div>统一身份认证 用户名 密码 登录</div>"), null);
@@ -42,6 +86,13 @@ test("grade HTML keeps the school semester summary above course rows", () => {
 test("hidden semesters do not enter the current result", () => {
   const html = `<section hidden>${gradeTable.replace("数据库原理", "旧学期课程")}</section>${gradeTable}`;
   assert.equal(home.parseSectionPage(html, "grades", ctx).rows.length, 2);
+});
+
+test("course rows with a short course header are not mistaken for a semester summary", () => {
+  const table = "<table><tr><th>学年学期</th><th>课程</th><th>成绩</th></tr><tr><td>2025-2026 1</td><td>物理</td><td>90</td></tr></table>";
+  const result = home.parseSectionPage(table, "grades", ctx);
+  assert.deepEqual(result.rows, [["物理", "2025-2026 1", "90"]]);
+  assert.equal(result.semesterSummary, undefined);
 });
 
 test("curriculum and credit progress use the values reported by the school", () => {
@@ -180,8 +231,34 @@ test("the grade page's all-semesters link supplies the semester GPA table", asyn
       } };
     } },
   });
-  assert.ok(fetches.some((url) => url.includes("std/list")), "the summary page is fetched");
+  assert.equal(fetches.filter((url) => url.includes("std/list")).length, 1);
+  assert.deepEqual(result.section.rows.map((row) => row[0]), ["数据库原理", "程序设计"]);
   assert.deepEqual(result.section.semesterSummary.rows[0], ["2024-2025", "1", "9", "19", "4.62"]);
+});
+
+test("a grade document is parsed once and can contain both data and script links", async () => {
+  const Parser = globalThis.DOMParser;
+  const documents = [];
+  globalThis.DOMParser = class extends Parser {
+    parseFromString(html, type) {
+      documents.push(html);
+      return super.parseFromString(html, type);
+    }
+  };
+  try {
+    const landing = `<script>var url="/eams/grade!search.action";</script>${gradeTable}`;
+    const more = gradeTable.replace("数据库原理", "工程数学");
+    const result = await home.sync({
+      ...ctx, action: { sectionId: "grades" }, network: { async fetch(url) {
+        const body = url.endsWith("/home.action") ? header : url.includes("!search") ? more : landing;
+        return { ok: true, text: async () => body };
+      } },
+    });
+    assert.deepEqual(documents, [header, landing, more, header]);
+    assert.equal(result.section.rows.length, 3);
+  } finally {
+    globalThis.DOMParser = Parser;
+  }
 });
 
 test("a throttle response is retried rather than reported as an expired login", async () => {
@@ -403,4 +480,70 @@ test("external exams are discovered in the official dynamically loaded submenu",
   assert.deepEqual(result.section.rows, [["英语六级", "540", "已通过", "2025-2026 1"]]);
   assert.equal(requested.filter((url) => url.includes("home!submenus.action")).length, 1);
   assert.ok(requested.includes(PROXY + "/eams/stdOtherExamSignUp.action"));
+});
+
+test("exam batches from stdExamTable select are fetched and merged with exam times", async () => {
+  const menu = `<div>示例同学(2024000001) 学生 我的账户 退出<a href="/eams/stdExamTable.action">我的考试</a></div>`;
+  const landing = `<form action="/eams/stdExamTable!examTable.action" method="get">
+    <select name="examBatch.id"><option value="">请选择</option><option value="101">期末考试</option><option value="102">补考</option></select>
+  </form>`;
+  const table101 = `<table><tr><th>课程名称</th><th>考试日期</th><th>考试时间</th><th>考试地点</th><th>座位号</th></tr>
+    <tr><td>操作系统</td><td>2026-06-22</td><td>08:30-10:30</td><td>信息楼 302</td><td>18</td></tr></table>`;
+  const table102 = `<table><tr><th>课程名称</th><th>考试日期</th><th>考试时间</th><th>考试地点</th><th>座位号</th></tr>
+    <tr><td>计算机网络</td><td>2026-06-25</td><td>14:30-16:30</td><td>西校区 1-204</td><td>07</td></tr></table>`;
+  const result = await home.sync({
+    settings: { language: "zh-CN" }, action: { sectionId: "exams" },
+    network: { fetch: async (url) => {
+      const body = url.endsWith("/eams/home.action") ? menu
+        : url.includes("examBatch.id=101") ? table101
+        : url.includes("examBatch.id=102") ? table102
+        : landing;
+      return { ok: true, status: 200, text: async () => body };
+    } },
+  });
+  assert.equal(result.loggedIn, true);
+  assert.deepEqual(result.section.rows.map((r) => r[0] + "@" + r[1] + " " + r[2]), [
+    "操作系统@2026-06-22 08:30-10:30",
+    "计算机网络@2026-06-25 14:30-16:30",
+  ]);
+});
+
+test("exam queries deduplicate POST batches, fetch beyond six and reject incomplete results", async () => {
+  const menu = header + '<a href="/eams/stdExamTable.action">我的考试</a>';
+  const calls = [];
+  async function read(count, broken = false) {
+    calls.length = 0;
+    const options = Array.from({ length: count }, (_, index) => `<option value="${index + 1}">第${index + 1}批</option>`);
+    const form = `<form method="post" action="/eams/stdExamTable!examTable.action"><select name="examBatch.id">${options[0]}${options.join("")}</select></form>`;
+    return home.sync({ ...ctx, action: { sectionIds: ["exams"] }, network: { async fetch(url, options) {
+      const batch = new URLSearchParams(options.body).get("examBatch.id");
+      if (batch) calls.push(batch);
+      const html = url.endsWith("/home.action") ? menu : !batch ? form :
+        batch === "2" ? (broken ? "<p>会话失效</p>" : "<p>暂无考试安排</p>") :
+        `<table><tr><th>考试课程</th><th>考试地点</th></tr><tr><td>课程${batch}</td><td>东楼</td></tr></table>`;
+      return { ok: true, text: async () => html };
+    } } });
+  }
+  const complete = await read(8);
+  assert.deepEqual(calls, ["1", "2", "3", "4", "5", "6", "7", "8"]);
+  assert.equal(complete.sections.exams.rows.at(-1)[0], "课程8");
+  assert.equal((await read(3, true)).failures.exams, "query_failed");
+  const oversized = await read(14);
+  assert.equal(oversized.failures.exams, "query_failed");
+  assert.equal(oversized.sections.exams, undefined);
+  assert.equal(calls.length, 0);
+});
+
+test("exam batches with a missing seat column and different field order retain all rows", async () => {
+  const menu = header + '<a href="/eams/stdExamTable.action">我的考试</a>';
+  const form = '<form action="/eams/stdExamTable!query.action"><select name="examBatch.id"><option value="1">期末</option><option value="2">补考</option></select></form>';
+  const result = await home.sync({ ...ctx, action: { sectionId: "exams" }, network: { async fetch(url) {
+    const batch = new URL(url).searchParams.get("examBatch.id");
+    const body = url.endsWith("/home.action") ? menu : !batch ? form : batch === "1"
+      ? "<table><tr><th>课程名称</th><th>考试时间</th><th>考试地点</th></tr><tr><td>物理</td><td>14:00</td><td>东楼</td></tr></table>"
+      : "<table><tr><th>考试课程</th><th>考试地点</th><th>座号</th><th>考试时间</th></tr><tr><td>数学</td><td>西楼</td><td>7</td><td>08:00</td></tr></table>";
+    return { ok: true, text: async () => body };
+  } } });
+  assert.deepEqual(result.section.columns, ["课程名称", "考试时间", "考试地点", "座号"]);
+  assert.deepEqual(result.section.rows, [["物理", "14:00", "东楼", ""], ["数学", "08:00", "西楼", "7"]]);
 });

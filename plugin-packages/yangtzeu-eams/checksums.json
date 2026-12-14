@@ -2,14 +2,18 @@
   "algorithm": "SHA-256",
   "files": {
     "assets/.gitkeep": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
-    "assets/plugin-home-section.png": "1215119d26822b36d28c34d9c931969c5115d52f794fecbd86214b1eb890f331",
-    "assets/plugin-home.png": "1596d76395e10ca6a43ab0677a4429c69dc1433284a1beb3269523580921906a",
+    "assets/releases/en/grades.webp": "9669a5df8d0c2bd07755c5fbe3e2accdaf02702e119a25f54127095bc2a19629",
+    "assets/releases/en/home.webp": "ab08953497b331b9c4ad19ca1827d16c36fe12f701de2aaed32a53a6d1f47fd1",
+    "assets/releases/zh-CN/grades.webp": "a6c9e3290472182d5156e3b67098a42753ba059051e885033b7bc6c7a4ae139e",
+    "assets/releases/zh-CN/home.webp": "9e04527c96cfc6b7d7b5ee7b6af65862a065a878ac2537424cc9e03f43087f6b",
+    "assets/releases/zh-TW/grades.webp": "60fb976c823da4ffc322ca187bc86a7a879d789c338802db06fb287c7b5f537b",
+    "assets/releases/zh-TW/home.webp": "7e8d6043ac74ed35ca35e4945f18276b731d02544eb2dd29bdf1d87e5fd37f12",
     "datapack/timing.json": "6d13ffb9a7464327ad2bea49aec0a43e5290965223780996533ae7b999925269",
     "main.js": "0387ae7e6ceb7068d686f428dba97c3d0663188433075a3b5d2732dd788f0df3",
-    "manifest.json": "cc6234e4108e30e09cfadc44fc63fc56ac61241b7be1d36eb9acf9cd75ddb0d9",
+    "manifest.json": "529188cf0416f7e3d2490d6cb848b166619a484f9bf67715aa8ff5daf328d6a2",
     "models/.gitkeep": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
-    "ui/home.html": "94d5080a0f82e11cf1505fad6b86b84f4dc3f4d5d725e7b809291df557e217ca",
-    "ui/home.js": "c14e277ba60c21d475a14edbaba2043ead6f92abf7fb12dfa9586b6dec94e82a",
+    "ui/home.html": "4e90ef8aa5475335f459bff0eea90eb5a56c7d363aa018fde3efb7d8f80fa84f",
+    "ui/home.js": "522ea6b85d1453b36d02246005c7cc8fc1ac6580ee7b87e7fd8186eae14b0409",
     "ui/schedule.json": "ece8ad50a510a31fc8f5b44c4aa3490b13adca43244c80c3f083e5f4d6a953d7"
   }
 }

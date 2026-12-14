@@ -24,6 +24,16 @@
   --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.03);
   --shadow-float: 0 4px 20px rgba(0, 0, 0, 0.08);
 }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --primary: #92d5b2; --onPrimary: #003824;
+  --primaryContainer: #145138; --onPrimaryContainer: #b0f1ce;
+  --background: #101512; --surface: #181e1a;
+  --surfaceContainerLow: #1c231f; --surfaceContainer: #252d28;
+  --onSurface: #e1e9e3; --onSurfaceVariant: #bfc9c1;
+  --outline: #89938c; --outlineVariant: #414943;
+  --error: #ffb4ab; --errorContainer: #93000a; --onErrorContainer: #ffdad6;
+}
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body {
   margin: 0; padding: 0; background: var(--background); color: var(--onSurface);
@@ -71,8 +81,9 @@ button, select, input { font: inherit; color: inherit; }
 .badge.expired { background: var(--errorContainer); color: var(--onErrorContainer); }
 .badge svg { flex: none; }
 
-.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-.hero-actions .btn { flex: 1 0 auto; min-width: 0; min-height: 48px; }
+.hero-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.hero-actions .btn { min-width: 0; min-height: 44px; padding: 0 14px; }
+.hero-actions .btn.full-span { grid-column: 1 / -1; }
 
 /* ---- Buttons ---- */
 .btn {
@@ -93,7 +104,7 @@ button, select, input { font: inherit; color: inherit; }
 }
 .btn.block { width: 100%; min-height: 46px; }
 .btn.round, .btn-icon {
-  width: 42px; height: 42px; padding: 0; border-radius: 21px; min-height: 42px;
+  width: 38px; height: 38px; padding: 0; border-radius: 19px; min-height: 38px;
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--surface); border: 1px solid var(--outlineVariant);
   color: var(--onSurface); flex: none; cursor: pointer;
@@ -119,6 +130,33 @@ button, select, input { font: inherit; color: inherit; }
   cursor: pointer; box-shadow: var(--shadow-card);
   transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 }
+.portal-card.has-preview {
+  flex-direction: column; align-items: stretch; gap: 10px;
+}
+.portal-card-top {
+  display: flex; align-items: center; gap: 14px; width: 100%;
+}
+.portal-count-badge {
+  font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+  background: rgba(220, 38, 38, 0.12); color: #dc2626; flex: none;
+}
+:root[data-theme="dark"] .portal-count-badge { background: rgba(248, 113, 113, 0.18); color: #fca5a5; }
+.exam-preview-list {
+  display: flex; flex-direction: column; gap: 6px;
+  padding-top: 10px; border-top: 1px solid var(--outlineVariant);
+}
+.exam-preview-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; border-radius: 12px; background: var(--surfaceContainerLow);
+}
+.exam-preview-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.exam-preview-name { font-size: 13.5px; font-weight: 600; color: var(--onSurface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.exam-preview-time {
+  font-size: 12px; color: var(--onSurfaceVariant); font-variant-numeric: tabular-nums;
+  display: flex; align-items: center; gap: 4px; overflow-wrap: anywhere;
+}
+.exam-preview-time svg { flex: none; color: var(--primary); }
+.exam-preview-more { font-size: 12px; font-weight: 600; color: var(--primary); text-align: center; padding-top: 2px; }
 .portal-card:active { transform: scale(0.985); background: var(--surfaceContainerLow); }
 .portal-icon {
   width: 44px; height: 44px; border-radius: 14px;
@@ -127,9 +165,16 @@ button, select, input { font: inherit; color: inherit; }
 }
 .portal-icon.overview { background: rgba(2, 132, 199, 0.12); color: #0284c7; }
 .portal-icon.grades { background: rgba(217, 119, 6, 0.12); color: #d97706; }
+.portal-icon.exams { background: rgba(220, 38, 38, 0.12); color: #dc2626; }
 .portal-icon.external { background: rgba(219, 39, 119, 0.12); color: #db2777; }
 .portal-icon.plan { background: rgba(124, 58, 237, 0.12); color: #7c3aed; }
 .portal-icon.credits { background: rgba(5, 150, 105, 0.12); color: #059669; }
+:root[data-theme="dark"] .portal-icon.overview { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+:root[data-theme="dark"] .portal-icon.grades { background: rgba(251, 191, 36, 0.16); color: #fcd34d; }
+:root[data-theme="dark"] .portal-icon.exams { background: rgba(248, 113, 113, 0.16); color: #fca5a5; }
+:root[data-theme="dark"] .portal-icon.external { background: rgba(244, 114, 182, 0.16); color: #f9a8d4; }
+:root[data-theme="dark"] .portal-icon.plan { background: rgba(167, 139, 250, 0.16); color: #c4b5fd; }
+:root[data-theme="dark"] .portal-icon.credits { background: rgba(52, 211, 153, 0.16); color: #6ee7b7; }
 
 .portal-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .portal-name { font-size: 16px; font-weight: 600; color: var(--onSurface); }
@@ -149,7 +194,6 @@ button, select, input { font: inherit; color: inherit; }
 }
 .btn-text:active { background: var(--surfaceContainerLow); color: var(--error); }
 .btn-text.danger { color: var(--error); font-weight: 600; }
-.footer-sep { color: var(--outlineVariant); font-size: 13px; }
 
 /* ---- Section Sub-Page Layout ---- */
 .sub-nav { display: flex; align-items: center; gap: 12px; margin-bottom: 2px; }
@@ -181,108 +225,171 @@ button, select, input { font: inherit; color: inherit; }
 .kpi-val .num { color: var(--primary); }
 .kpi-val .denom { font-size: 13px; font-weight: 500; color: var(--onSurfaceVariant); }
 .kpi-bar {
-  width: 100%; height: 5px; border-radius: 3px; background: rgba(0, 0, 0, 0.08);
+  width: 100%; height: 5px; border-radius: 3px; background: var(--outlineVariant);
   margin-top: 6px; overflow: hidden;
 }
 .kpi-bar-fill {
   height: 100%; background: var(--primary); border-radius: 3px;
   transition: width 0.3s ease;
 }
-.kpi-bar-fill.ok { background: #059669; }
+.kpi-bar-fill.ok { background: var(--primary); }
 .kpi-pct {
   font-size: 11px; font-weight: 600; color: var(--onSurfaceVariant);
   margin-top: 3px; display: flex; align-items: center; justify-content: space-between;
 }
 .kpi-tag-ok {
-  background: rgba(5, 150, 105, 0.15); color: #059669;
-  border-radius: 4px; padding: 1px 4px; font-size: 10px; font-weight: 700;
+  background: var(--primaryContainer); color: var(--onPrimaryContainer);
+  border-radius: 999px; padding: 1px 6px; font-size: 10px; font-weight: 700;
 }
-.semester-summary-card { background: var(--surface); border: 1px solid var(--outlineVariant); border-radius: 18px; padding: 14px; margin-bottom: 12px; }
-.semester-summary-title { color: var(--onSurface); font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+.semester-summary-card {
+  background: var(--surface); border: 1px solid var(--outlineVariant);
+  border-radius: 20px; padding: 14px; box-shadow: var(--shadow-card);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.semester-summary-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px; }
+.semester-summary-title { color: var(--onSurface); font-size: 14.5px; font-weight: 700; margin: 0; }
+.semester-summary-hint { color: var(--onSurfaceVariant); font-size: 11.5px; }
 .semester-list { display: flex; flex-direction: column; gap: 8px; }
-.semester-item { border-radius: 14px; padding: 10px 12px; background: var(--surfaceContainerLow); }
-.semester-item.total { background: var(--primaryContainer); }
-.semester-name { color: var(--onSurface); font-size: 13px; font-weight: 700; margin-bottom: 6px; }
-.semester-stats { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.semester-item {
+  border-radius: 14px; padding: 10px 12px; background: var(--surfaceContainerLow);
+  border: 1px solid transparent; width: 100%; text-align: left; display: block;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.semester-item.clickable { cursor: pointer; }
+.semester-item.clickable:active { transform: scale(0.99); }
+.semester-item.active { border-color: var(--primary); background: var(--primaryContainer); color: var(--onPrimaryContainer); }
+.semester-item.total { background: var(--primaryContainer); color: var(--onPrimaryContainer); }
+.semester-item-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.semester-name { color: inherit; font-size: 13px; font-weight: 700; }
+.semester-tag {
+  font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+  background: var(--primary); color: var(--onPrimary);
+}
+.semester-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 6px 12px; }
 .semester-stat { display: flex; flex-direction: column; min-width: 0; }
-.semester-stat b { color: var(--onSurface); font-size: 15px; font-weight: 700; }
-.semester-stat i { color: var(--onSurfaceVariant); font-size: 11px; font-style: normal; }
+.semester-stat b { color: inherit; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.semester-stat i { color: var(--onSurfaceVariant); font-size: 11px; font-style: normal; opacity: 0.9; }
+.semester-item.total .semester-stat i, .semester-item.active .semester-stat i { color: inherit; opacity: 0.78; }
 
 /* ---- Search & Filter Controls ---- */
 .search-bar {
   position: relative; width: 100%; display: flex; align-items: center;
 }
 .search-icon {
-  position: absolute; left: 14px; color: var(--outline); pointer-events: none;
+  position: absolute; left: 14px; color: var(--onSurfaceVariant); pointer-events: none;
   display: flex; align-items: center;
 }
 .search-input {
   width: 100%; min-height: 44px; border-radius: 22px;
-  border: 1px solid var(--outlineVariant); background: var(--surface);
+  border: 1px solid transparent; background: var(--surfaceContainerLow);
   padding: 0 16px 0 42px; font-size: 14px; color: var(--onSurface);
-  box-shadow: var(--shadow-card); outline: none; transition: border-color 0.18s ease;
+  outline: none; transition: border-color 0.18s ease, background-color 0.18s ease;
 }
-.search-input:focus { border-color: var(--primary); }
+.search-input:focus { border-color: var(--primary); background: var(--surface); }
 
 #dyn, .filter-results { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .filter-bar { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.filter-dropdown-row { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
-.filter-dropdown-label { font-size: 13px; color: var(--onSurfaceVariant); font-weight: 500; white-space: nowrap; padding: 0 4px; }
-.filter-only { font-size: 13px; color: var(--onSurface); font-weight: 600; }
+.filter-dropdown-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.filter-dropdown-label { font-size: 12.5px; color: var(--onSurfaceVariant); font-weight: 600; white-space: nowrap; padding: 0 2px; }
+.filter-only { font-size: 12.5px; color: var(--primary); font-weight: 700; background: var(--primaryContainer); color: var(--onPrimaryContainer); padding: 3px 10px; border-radius: 999px; }
 .filter-tabs {
-  display: flex; gap: 8px; padding: 4px; border-radius: 28px; background: var(--surfaceContainer, var(--surfaceContainerLow));
-  overflow-x: auto; min-width: 0; width: 100%; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+  display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: var(--surfaceContainer, var(--surfaceContainerLow));
+  overflow-x: auto; min-width: 0; flex: 1; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none;
 }
+.filter-tabs::-webkit-scrollbar, .chips-scroll::-webkit-scrollbar { display: none; }
 .filter-tab {
-  flex: none; min-height: 48px; border: 0; border-radius: 24px; padding: 0 14px; background: transparent;
+  flex: none; min-height: 36px; border: 0; border-radius: 999px; padding: 0 14px; background: transparent;
   color: var(--onSurfaceVariant); font-size: 12.5px; font-weight: 600; white-space: nowrap; cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
-.filter-tab.on { background: var(--surface); color: var(--primary); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+.filter-tab.on { background: var(--surface); color: var(--primary); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.10); }
 
-.chips-scroll { display: flex; gap: 8px; overflow-x: auto; min-width: 0; padding: 2px 2px 4px; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.chips-scroll { display: flex; gap: 8px; overflow-x: auto; min-width: 0; padding: 2px 0 4px; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 .chip {
-  flex: none; min-height: 48px; border-radius: 24px; padding: 0 14px;
+  flex: none; min-height: 36px; border-radius: 999px; padding: 0 14px; gap: 5px;
   border: 1px solid var(--outlineVariant); background: var(--surface);
   color: var(--onSurfaceVariant); font-size: 13px; font-weight: 600; white-space: nowrap;
   display: inline-flex; align-items: center; justify-content: center;
-  cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 .chip:active { background: var(--primaryContainer); color: var(--onPrimaryContainer); }
 .chip.on {
   background: var(--primary); border-color: var(--primary); color: var(--onPrimary);
-  box-shadow: 0 2px 6px rgba(46, 125, 91, 0.25); font-weight: 600;
+  box-shadow: 0 2px 6px rgba(46, 125, 91, 0.22); font-weight: 600;
 }
+.chip-badge {
+  font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+  background: var(--primaryContainer); color: var(--onPrimaryContainer);
+}
+.chip.on .chip-badge { background: rgba(255, 255, 255, 0.24); color: var(--onPrimary); }
 @media (prefers-reduced-motion: reduce) {
   .chip, .filter-tab { transition: none; }
 }
 
 .records-stat {
-  font-size: 13px; color: var(--onSurfaceVariant); padding: 0 4px;
+  font-size: 12.5px; color: var(--onSurfaceVariant); padding: 0 4px;
   display: flex; align-items: center; justify-content: space-between;
 }
+.term-group-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 6px 4px 0;
+}
+.term-group-title {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 700; color: var(--onSurfaceVariant);
+}
+.term-group-title.current { color: var(--primary); }
+.term-group-pill {
+  font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+  background: var(--primaryContainer); color: var(--onPrimaryContainer);
+}
+.term-group-count { font-size: 12px; color: var(--onSurfaceVariant); font-variant-numeric: tabular-nums; }
 
 /* ---- Record Cards List ---- */
 .records-list { display: flex; flex-direction: column; gap: 10px; }
 .record-card {
   background: var(--surface);
   border: 1px solid var(--outlineVariant);
-  border-radius: 16px;
-  padding: 14px 16px;
+  border-radius: 18px;
+  padding: 13px 15px;
   box-shadow: var(--shadow-card);
-  transition: transform 0.15s ease;
+  transition: transform 0.15s ease, border-color 0.15s ease;
 }
 .record-card:active { transform: scale(0.99); }
 .record-toggle { all: unset; cursor: pointer; display: block; width: 100%; }
 .record-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-.record-title { font-size: 15px; font-weight: 600; color: var(--onSurface); overflow-wrap: anywhere; line-height: 1.35; flex: 1; }
+.record-title { font-size: 15px; font-weight: 600; color: var(--onSurface); overflow-wrap: anywhere; line-height: 1.38; flex: 1; }
+.record-badges { display: flex; align-items: center; gap: 6px; flex: none; }
 .score-badge {
   flex: none; background: var(--primaryContainer); color: var(--onPrimaryContainer);
-  font-weight: 700; font-size: 13px; padding: 3px 10px; border-radius: 10px; line-height: 1.2;
+  font-weight: 700; font-size: 13.5px; padding: 3px 10px; border-radius: 999px; line-height: 1.25;
+  font-variant-numeric: tabular-nums;
 }
 .score-badge.fail { background: var(--errorContainer); color: var(--onErrorContainer); }
 .score-badge.high { background: #fef3c7; color: #92400e; }
-.record-sub { font-size: 13px; color: var(--onSurfaceVariant); margin-top: 4px; overflow-wrap: anywhere; }
+:root[data-theme="dark"] .score-badge.high { background: rgba(251, 191, 36, 0.22); color: #fde68a; }
+.exam-badge {
+  flex: none; font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+  line-height: 1.25; white-space: nowrap;
+}
+.exam-badge.urgent { background: var(--errorContainer); color: var(--onErrorContainer); }
+.exam-badge.soon { background: #fef3c7; color: #92400e; }
+:root[data-theme="dark"] .exam-badge.soon { background: rgba(251, 191, 36, 0.22); color: #fde68a; }
+.exam-badge.upcoming { background: var(--primaryContainer); color: var(--onPrimaryContainer); }
+.exam-badge.past, .exam-badge.unscheduled { background: var(--surfaceContainerLow); color: var(--onSurfaceVariant); }
+.exam-time-row {
+  display: flex; align-items: center; gap: 6px; margin-top: 7px;
+  font-size: 13.5px; font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums;
+  line-height: 1.35; overflow-wrap: anywhere;
+}
+.exam-time-row.past { color: var(--onSurfaceVariant); font-weight: 600; }
+.exam-time-row svg { flex: none; }
+.record-meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.meta-pill {
+  font-size: 11.5px; font-weight: 600; color: var(--onSurfaceVariant);
+  background: var(--surfaceContainerLow); padding: 2px 8px; border-radius: 999px;
+}
+.record-sub { font-size: 12.5px; color: var(--onSurfaceVariant); margin-top: 5px; overflow-wrap: anywhere; }
 
 .record-kv {
   display: grid; grid-template-columns: auto 1fr; gap: 6px 14px;
@@ -332,27 +439,12 @@ button, select, input { font: inherit; color: inherit; }
 }
 @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
-/* Compat classes for unit test assertions */
-.item { display: none; }
-.panel { display: none; }
-.grid { display: none; }
-/* Only the hidden test summary uses bare .block; real buttons use .btn.block for full width. */
-.panel .block { display: none; }
-.card { display: none; }
-.search { display: none; }
-.chips { display: none; }
-.rowcard { display: none; }
-.list { display: none; }
-.msg { display: none; }
-.hint { display: none; }
-.muted { display: none; }
-
 .release-card { background: var(--surface); color: var(--onSurface); border: 1px solid var(--outlineVariant); border-radius: 20px; padding: 16px; margin-bottom: 12px; }
 .release-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .release-heading strong { font-size: 16px; }
 .release-list { margin: 0; padding-inline-start: 20px; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
 .release-list li + li { margin-top: 8px; }
-.release-image { display: block; width: 100%; max-height: 520px; object-fit: contain; border: 1px solid var(--outlineVariant); border-radius: 16px; margin-top: 14px; background: var(--surfaceVariant); }
+.release-image { display: block; width: 100%; max-width: 460px; height: auto; border: 1px solid var(--outlineVariant); border-radius: 16px; margin: 14px auto 0; background: var(--surfaceVariant); }
 .release-intro { color: var(--onSurfaceVariant); font-size: 12px; line-height: 1.5; margin-bottom: 16px; }
 </style>
 </head>
@@ -362,13 +454,13 @@ button, select, input { font: inherit; color: inherit; }
 var I18N = {
   "zh-CN": {
     noAccount: "未登录", noAccountHint: "登录后显示姓名、学号和学校", notChecked: "当前登录状态未检查", verified: "登录有效", expired: "登录已过期", credsSaved: "账号密码已加密保存",
-    credsNone: "未保存账号密码", checkLogin: "检查登录", signIn: "登录教务系统", savePage: "保存当前查询", switchAccount: "切换账号",
-    notQueried: "尚未查询", updated: "更新于", refresh: "刷新", back: "返回", search: "搜索课程、代码或学期", all: "全部", records: "记录", filterBy: "筛选条件",
+    credsNone: "未保存账号密码", checkLogin: "检查登录", signIn: "登录教务系统", previewPortal: "预览教务系统", savePage: "保存当前查询", switchAccount: "切换账号",
+    notQueried: "尚未查询", updated: "更新于", refresh: "刷新", back: "返回", search: "搜索课程、代码或学期", all: "全部", currentTerm: "本学期", tapTermHint: "点学期可筛选", moreTerms: "展开其余 {0} 个学期", lessTerms: "收起往期学期", examToday: "今天", examTomorrow: "明天", examInDays: "{0} 天后", examEnded: "已结束", examUnscheduled: "待安排", examCount: "{0} 场考试", examMore: "查看全部 {0} 场考试", examNoSchedule: "暂无考试安排", examSeat: "座位 {0}", records: "记录", filterBy: "筛选条件",
     clearCache: "清空主页缓存", confirmClear: "再点一次确认", clearCredentials: "清除保存的账号密码", working: "正在加载…", updating: "正在更新{0}（{1}/{2}）…", checking: "正在检查教务系统连接…", enteringSystem: "正在进入教务系统", enteringHint: "页面加载完成后会自动确认登录", confirmingLogin: "正在确认登录", confirmingHint: "确认后会自动刷新全部查询",
     loginHelp: "登录网关后请点击「教务系统」。完成查询后，可以检查登录，或保存当前查询结果。",
     sections: { overview: "学籍信息", grades: "成绩查询", exams: "我的考试", external: "校外成绩", plan: "培养计划", credits: "学分进度" },
     sectionsMeta: { overview: "学籍档案与专业信息", grades: "历年课程成绩与绩点", exams: "考试时间、地点与座号", external: "英语四六级等资格考试成绩", plan: "专业修读方案与矩阵", credits: "学分要求与完成统计" },
-    summaryTitle: "完成总览", servicesTitle: "教务档案与查询", releaseNotes: "插件更新日志", releaseNotesHint: "查看更新内容与历史记录", localBuild: "已发布", releaseIntro: "这里只记录本插件的更新，与课简软件的版本公告分开。更新内容随插件包保存，离线也能查看。",
+    summaryTitle: "完成总览", servicesTitle: "教务档案与查询", releaseNotes: "插件更新日志", releaseNotesHint: "查看更新内容与历史记录", localBuild: "当前版本", releaseIntro: "这里只记录本插件的更新，与课简软件的版本公告分开。更新内容随插件包保存，离线也能查看。",
     loginDone: "登录已检查", pageUnavailable: "没有读取到当前页面，请先打开要保存的查询页面。",
     errors: {
       offline: "手机当前没有网络，请联网后再刷新。已保存的结果仍可查看。",
@@ -392,13 +484,13 @@ var I18N = {
   },
   "zh-TW": {
     noAccount: "未登入", noAccountHint: "登入後顯示姓名、學號和學校", notChecked: "目前登入狀態未檢查", verified: "登入有效", expired: "登入已過期", credsSaved: "帳號密碼已加密儲存",
-    credsNone: "未儲存帳號密碼", checkLogin: "檢查登入", signIn: "登入教務系統", savePage: "儲存目前查詢", switchAccount: "切換帳號",
-    notQueried: "尚未查詢", updated: "更新於", refresh: "重新整理", back: "返回", search: "搜尋課程、代碼或學期", all: "全部", records: "記錄", filterBy: "篩選條件",
+    credsNone: "未儲存帳號密碼", checkLogin: "檢查登入", signIn: "登入教務系統", previewPortal: "預覽教務系統", savePage: "儲存目前查詢", switchAccount: "切換帳號",
+    notQueried: "尚未查詢", updated: "更新於", refresh: "重新整理", back: "返回", search: "搜尋課程、代碼或學期", all: "全部", currentTerm: "本學期", tapTermHint: "點學期可篩選", moreTerms: "展開其餘 {0} 個學期", lessTerms: "收起往期學期", examToday: "今天", examTomorrow: "明天", examInDays: "{0} 天後", examEnded: "已結束", examUnscheduled: "待安排", examCount: "{0} 場考試", examMore: "查看全部 {0} 場考試", examNoSchedule: "暫無考試安排", examSeat: "座位 {0}", records: "記錄", filterBy: "篩選條件",
     clearCache: "清空主頁快取", confirmClear: "再點一次確認", clearCredentials: "清除儲存的帳號密碼", working: "正在載入…", updating: "正在更新{0}（{1}/{2}）…", checking: "正在檢查教務系統連線…", enteringSystem: "正在進入教務系統", enteringHint: "頁面載入完成後會自動確認登入", confirmingLogin: "正在確認登入", confirmingHint: "確認後會自動重新整理全部查詢",
     loginHelp: "登入閘道後請點擊「教務系統」。完成查詢後，可以檢查登入，或儲存目前查詢結果。",
     sections: { overview: "學籍資訊", grades: "成績查詢", exams: "我的考試", external: "校外成績", plan: "培養計畫", credits: "學分進度" },
     sectionsMeta: { overview: "學籍檔案與專業資訊", grades: "歷年課程成績與績點", exams: "考試時間、地點與座號", external: "英語四六級等資格考試成績", plan: "專業修讀方案與矩陣", credits: "學分要求與完成統計" },
-    summaryTitle: "完成總覽", servicesTitle: "教務檔案與查詢", releaseNotes: "外掛更新日誌", releaseNotesHint: "查看更新內容與歷史記錄", localBuild: "已發布", releaseIntro: "這裡只記錄此外掛的更新，與課簡軟體的版本公告分開。更新內容隨外掛套件儲存，離線也能查看。",
+    summaryTitle: "完成總覽", servicesTitle: "教務檔案與查詢", releaseNotes: "外掛更新日誌", releaseNotesHint: "查看更新內容與歷史記錄", localBuild: "目前版本", releaseIntro: "這裡只記錄此外掛的更新，與課簡軟體的版本公告分開。更新內容隨外掛套件儲存，離線也能查看。",
     loginDone: "登入已檢查", pageUnavailable: "沒有讀取到目前頁面，請先開啟要儲存的查詢頁面。",
     errors: {
       offline: "手機目前沒有網路，請連網後再重新整理。已儲存的結果仍可查看。",
@@ -423,14 +515,14 @@ var I18N = {
   en: {
     noAccount: "Not signed in", noAccountHint: "Sign in to show your name, student number and school", notChecked: "Current sign-in status unchecked", verified: "Signed in", expired: "Login expired",
     credsSaved: "Credentials saved (encrypted)", credsNone: "No saved credentials", checkLogin: "Check login",
-    signIn: "Sign in to academic system", savePage: "Save current query", switchAccount: "Switch account",
-    notQueried: "Not queried yet", updated: "Updated", refresh: "Refresh", back: "Back", search: "Search course, code or term", all: "All",
+    signIn: "Sign in to academic system", previewPortal: "Preview portal", savePage: "Save current query", switchAccount: "Switch account",
+    notQueried: "Not queried yet", updated: "Updated", refresh: "Refresh", back: "Back", search: "Search course, code or term", all: "All", currentTerm: "Current term", tapTermHint: "Tap a term to filter", moreTerms: "Show {0} earlier terms", lessTerms: "Hide earlier terms", examToday: "Today", examTomorrow: "Tomorrow", examInDays: "In {0}d", examEnded: "Ended", examUnscheduled: "TBA", examCount: "{0} exams", examMore: "View all {0} exams", examNoSchedule: "No scheduled exams", examSeat: "Seat {0}",
     records: "Records", filterBy: "Filter by", clearCache: "Clear cache", confirmClear: "Tap again to confirm",
     clearCredentials: "Clear saved credentials", working: "Loading…", updating: "Updating {0} ({1}/{2})…", checking: "Checking the academic system…", enteringSystem: "Opening the academic system", enteringHint: "Your login is confirmed once the page loads", confirmingLogin: "Confirming your login", confirmingHint: "Every query refreshes after this",
     loginHelp: "After signing in, open the academic system. Check your login or save the result after completing your query.",
     sections: { overview: "Student details", grades: "Grades", exams: "My exams", external: "External grades", plan: "Curriculum", credits: "Credits" },
     sectionsMeta: { overview: "Basic profile and department", grades: "Past course scores and GPA", exams: "Exam time, room and seat", external: "Qualification exams such as CET-4/6", plan: "Program roadmap and matrix", credits: "Graduation requirements and progress" },
-    summaryTitle: "Summary", servicesTitle: "Academic Services", releaseNotes: "Plugin release notes", releaseNotesHint: "Changes and version history", localBuild: "Released", releaseIntro: "These notes belong to this plugin and are separate from CurSimple app announcements. They are bundled with the plugin and available offline.",
+    summaryTitle: "Summary", servicesTitle: "Academic Services", releaseNotes: "Plugin release notes", releaseNotesHint: "Changes and version history", localBuild: "Current version", releaseIntro: "These notes belong to this plugin and are separate from CurSimple app announcements. They are bundled with the plugin and available offline.",
     loginDone: "Login checked", pageUnavailable: "The current page could not be read. Open the query page you want to save first.",
     errors: {
       offline: "This phone has no network. Connect and refresh; saved results stay visible.",
@@ -461,6 +553,9 @@ var S = {
   state: { activeAccountId: "", accounts: {} },
   credentialsSaved: false,
   verifiedAccountId: null,
+  backgroundRefresh: false,
+  batchedRefresh: false,
+  refreshing: false,
   lastSyncAt: 0,
   signedOutStatus: "",
   view: "home",
@@ -496,6 +591,7 @@ var ICONS = {
   login: '<path d="M11 7L9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5-5-5zm9 12h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-8v2h8v14z"/>',
   delete: '<path d="M16 9v10H8V9h8m-1.5-6h-5l-1 1H5v2h14V4h-3.5l-1-1zM18 7H6v12c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7z"/>',
   key_off: '<path d="M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/>',
+  clock: '<path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/>',
   expand: '<path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"/>'
 };
 function getIcon(name, size, cls) { return svg(ICONS[name] || ICONS.overview, size, cls); }
@@ -567,12 +663,21 @@ function errorText(e) {
 
 function applyTheme(t) {
   if (!t) return;
+  var dark = t.dark;
+  var base = t.background || t.surface || "";
+  if (typeof dark !== "boolean" && /^#[0-9a-f]{6}$/i.test(base)) {
+    var rgb = parseInt(base.slice(1), 16);
+    dark = 299 * (rgb >> 16) + 587 * (rgb >> 8 & 255) + 114 * (rgb & 255) < 128000;
+  }
+  if (typeof dark === "boolean") document.documentElement.dataset.theme = dark ? "dark" : "light";
+  if (!t.surfaceContainer && t.surfaceContainerLow) document.documentElement.style.setProperty("--surfaceContainer", t.surfaceContainerLow);
   var map = {
     primary: "--primary", onPrimary: "--onPrimary", primaryContainer: "--primaryContainer",
     onPrimaryContainer: "--onPrimaryContainer", background: "--background", surface: "--surface",
     surfaceContainerLow: "--surfaceContainerLow", surfaceContainer: "--surfaceContainer",
     onSurface: "--onSurface", onSurfaceVariant: "--onSurfaceVariant",
-    outline: "--outline", outlineVariant: "--outlineVariant", error: "--error"
+    outline: "--outline", outlineVariant: "--outlineVariant", error: "--error",
+    errorContainer: "--errorContainer", onErrorContainer: "--onErrorContainer"
   };
   Object.keys(map).forEach(function (k) { if (t[k]) document.documentElement.style.setProperty(map[k], t[k]); });
 }
@@ -706,10 +811,58 @@ function timedQuery(id) {
 
 /* A refresh: check the system answers, then fetch within the time limit. Stored results stay on any failure. */
 function refreshOne(id) {
+  if (S.backgroundRefresh && activeEntry()) return fetchSnapshot([id]);
+  if (S.batchedRefresh && activeEntry()) return probe().then(function () { return queryBatch([id]); });
   return probe().then(function () { return timedQuery(id); });
 }
 
-/* Refreshes every section in parallel after one reachability check. Each section keeps its old result on failure. */
+function queryBatch(ids) {
+  var active = activeEntry();
+  if (!active) return Promise.reject(loginFailure());
+  var expected = accountId(active.account);
+  return callPage("run", { mode: "sync", action: { sectionIds: ids } }).then(function (result) {
+    if (result && result.error) throw { code: result.error };
+    var account = checkedAccount(result);
+    if (accountId(account) !== expected || S.state.activeAccountId !== expected) throw { code: "account_changed" };
+    var next = copyState(), entry = next.accounts[expected];
+    var failure = Object.values(result.failures || {})[0];
+    entry.account = account;
+    entry.verifiedAt = Date.now();
+    delete entry.loginIssue;
+    ids.forEach(function (id) {
+      if (!result.sections || !result.sections[id]) return;
+      var section = validSection(result.sections[id], id);
+      if (!section.rows.length && entry.sections[id]?.section.rows.length) {
+        failure = failure || "empty_result";
+      } else {
+        entry.sections[id] = { savedAt: Date.now(), section: section };
+      }
+    });
+    return saveState(next).then(function () {
+      S.verifiedAccountId = expected;
+      if (failure) throw { code: failure };
+    });
+  });
+}
+
+function fetchSnapshot(ids, quiet, joinOnly, automatic) {
+  if (S.refreshing) return Promise.resolve();
+  S.refreshing = true;
+  if (!quiet) render();
+  return callPage("refreshHome", { action: { sectionIds: ids }, joinOnly: !!joinOnly, automatic: !!automatic }).then(function (result) {
+    return callPage("storageGet", { key: "state" }).then(function (stored) {
+      S.state = loadState(stored && stored.value);
+      if (result && result.error) {
+        if (result.pause) S.verifiedAccountId = null;
+        throw { code: result.error };
+      }
+      if (result && result.failures) S.verifiedAccountId = S.state.activeAccountId;
+      S.signedOutStatus = "";
+    });
+  }).finally(function () { S.refreshing = false; });
+}
+
+/* Hosts with background support persist the complete batch even when this page closes. */
 var STOP_CODES = ["login_required", "login_expired", "account_changed", "offline", "unreachable", "refresh_timeout"];
 var sectionSaveQueue = Promise.resolve();
 function enqueueSectionSave(work) {
@@ -721,6 +874,10 @@ function refreshSections(first) {
   if (S.busy || !activeEntry()) return Promise.resolve();
   var ids = SECTION_IDS.slice();
   if (first && ids.indexOf(first) > 0) { ids.splice(ids.indexOf(first), 1); ids.unshift(first); }
+  if (S.backgroundRefresh) {
+    return fetchSnapshot(ids, true).catch(function (error) { S.message = errorText(error); }).then(render);
+  }
+  if (S.batchedRefresh) return task(function () { return probe().then(function () { return queryBatch(ids); }); });
   S.busy = true; S.message = ""; S.progress = L.checking; render();
   return probe().then(function () {
     S.progress = L.updating.replace("{0}", L.sections[first || ids[0]]).replace("{1}", "1").replace("{2}", ids.length);
@@ -736,6 +893,10 @@ function refreshSections(first) {
         results[index] = { id: id, error: null };
         return;
       }, function (error) {
+        if (STOP_CODES.indexOf(error.code) >= 0) {
+          results[index] = { id: id, error: error };
+          return;
+        }
         // One quiet retry: a single slow page should not leave a section unfetched after signing in.
         return new Promise(function (resolve) { setTimeout(resolve, 1200); }).then(function () {
           return timedQuery(id).then(function () {
@@ -750,7 +911,7 @@ function refreshSections(first) {
     for (var i = 0; i < Math.min(2, ids.length); i++) workers.push(worker());
     return Promise.all(workers).then(function () { return results; });
   }).then(function (results) {
-    var failures = results.map(function (result) { return result.error; }).filter(Boolean);
+    var failures = results.filter(Boolean).map(function (result) { return result.error; }).filter(Boolean);
     var blocking = failures.find(function (error) { return STOP_CODES.indexOf(error.code) >= 0; });
     return recordLoginFailure(blocking || null).then(function () {
       S.busy = false; S.progress = "";
@@ -932,10 +1093,27 @@ function onLoginAction(p) {
 
 
 // Bundled plugin history. New versions prepend entries; the host never reads these notes.
+var RELEASE_IMAGE_DATA = {}; // Filled by the packer for the offline host WebView.
 var PLUGIN_RELEASES = [{
-  version: "1.0.41",
+  version: "1.0.42",
   local: true,
-  images: ["assets/plugin-home.png", "assets/plugin-home-section.png"],
+  images: ["home", "grades"],
+  changes: {
+    "zh-CN": [
+      "修复插件更新日志配图加载失败，图片随安装包保存，无需联网。",
+      "兼容的课简版本会先显示上次结果，将多个栏目合并查询，退出主页后继续刷新。登录失效时保留缓存，并暂停后台刷新。"
+    ],
+    "zh-TW": [
+      "修正外掛更新日誌的圖片載入問題，圖片隨套件儲存，離線即可查看。",
+      "相容的課簡版本會先顯示上次結果，合併查詢多個欄目，離開主頁後繼續更新。登入失效時會保留快取並暫停背景更新。"
+    ],
+    en: [
+      "Fixed release-note images. The screenshots are bundled and display offline.",
+      "Compatible CurSimple versions display saved results first, batch section queries, and continue refreshing after you leave the page. An expired session pauses background refresh and preserves saved results."
+    ]
+  }
+}, {
+  version: "1.0.41",
   changes: {
     "zh-CN": [
       "插件主页、查询栏目、搜索筛选和更新日志均由插件自己实现。",
@@ -947,8 +1125,7 @@ var PLUGIN_RELEASES = [{
       "课程解析补充实验组别和实际授课教师，支持一门课在不同周次更换教师。",
       "不再写死开学日期，优先读取所选学期的教务日历；没有可靠日期时保留设置提醒。",
       "新增插件主页更新日志，主页菜单与查询页面独立维护。",
-      "本版本包含学籍、成绩、校外考试、培养计划、学分进度和我的考试等查询入口。",
-      "更新日志页面配有本插件自己的界面示意图，图片随插件包离线保存。"
+      "本版本包含学籍、成绩、校外考试、培养计划、学分进度和我的考试等查询入口。"
     ],
     "zh-TW": [
       "外掛主頁、查詢欄目、搜尋篩選及更新日誌均由外掛自行實作。",
@@ -960,8 +1137,7 @@ var PLUGIN_RELEASES = [{
       "課程解析補充實驗組別與實際授課教師，支援同一門課在不同週次更換教師。",
       "不再寫死開學日期，優先讀取所選學期的教務日曆；沒有可靠日期時保留設定提醒。",
       "新增外掛主頁更新日誌，主頁選單與查詢頁面獨立維護。",
-      "本版本包含學籍、成績、校外考試、培養計畫、學分進度及我的考試等查詢入口。",
-      "更新日誌頁面配有此外掛自己的介面示意圖，圖片隨外掛套件離線儲存。"
+      "本版本包含學籍、成績、校外考試、培養計畫、學分進度及我的考試等查詢入口。"
     ],
     en: [
       "The plugin owns its home page, queries, search, filters and release notes.",
@@ -973,8 +1149,7 @@ var PLUGIN_RELEASES = [{
       "Course parsing preserves lab groups and the actual teachers for each teaching week.",
       "Removed the fixed term start date. The selected semester calendar supplies dates; missing dates keep the setup reminder.",
       "Added an independent plugin release notes page. The home menu and query pages are owned by this plugin.",
-      "This version includes student details, grades, external exams, curriculum, credits and exam records.",
-      "The release notes include plugin-owned UI illustrations bundled for offline viewing."
+      "This version includes student details, grades, external exams, curriculum, credits and exam records."
     ]
   }
 }];
@@ -988,7 +1163,12 @@ function renderReleaseNotes() {
       return '<article class="release-card"><div class="release-heading"><strong>' + esc(release.version) + '</strong>' +
         (release.local ? '<span class="badge">' + esc(L.localBuild) + '</span>' : '') + '</div><ul class="release-list">' +
         (release.changes[locale] || release.changes["zh-CN"]).map(function (line) { return '<li>' + esc(line) + '</li>'; }).join("") +
-        '</ul>' + (release.images || []).map(function (src) { return '<img class="release-image" src="' + esc(src) + '" alt="' + esc(L.releaseNotes) + '" loading="lazy">'; }).join("") +
+        '</ul>' + (release.images || []).map(function (name) {
+          var path = "assets/releases/" + locale + "/" + name + ".webp";
+          var src = RELEASE_IMAGE_DATA[path] || "../" + path;
+          var label = name === "grades" ? L.sections.grades : L.servicesTitle;
+          return '<img class="release-image" src="' + esc(src) + '" alt="' + esc(label) + '" loading="lazy">';
+        }).join("") +
         '</article>';
     }).join("");
 }
@@ -998,7 +1178,7 @@ function renderReleaseNotes() {
 function renderHome() {
   var a = activeEntry(), acc = a ? a.account : null;
   var name = acc ? (acc.name || acc.number || acc.id) : L.noAccount;
-  var school = acc ? [acc.school, acc.number].filter(Boolean).join(" · ") : "";
+  var school = acc ? [acc.school, acc.number].filter(Boolean).join(" ") : "";
   var initial = acc && name ? String(name).trim().charAt(0) : "";
   var issue = a ? a.loginIssue : S.signedOutStatus;
   var isVerified = !!(a && !issue && S.verifiedAccountId === S.state.activeAccountId);
@@ -1026,6 +1206,8 @@ function renderHome() {
       getIcon("refresh", 16) + ' <span>' + esc(L.checkLogin) + '</span></button>' +
       '<button class="btn btn-primary" data-act="signin"' + (S.busy ? " disabled" : "") + '>' +
       getIcon("login", 16) + ' <span>' + esc(L.signIn) + '</span></button>' +
+      '<button class="btn full-span" data-act="preview"' + (S.busy ? " disabled" : "") + '>' +
+      getIcon("external", 16) + ' <span>' + esc(L.previewPortal) + '</span></button>' +
       '</div>';
 
   var hero = '<div class="hero-card">' +
@@ -1044,6 +1226,41 @@ function renderHome() {
   var menuItems = SECTION_IDS.map(function (id) {
     var when = savedAt(id);
     var subtitle = when ? (L.updated + " " + fmt(when)) : (L.sectionsMeta[id] || L.notQueried);
+    if (id === "exams") {
+      var examSec = sectionData("exams");
+      var examRows = examSec && examSec.rows ? sortedExamEntries(examSec) : [];
+      if (examRows.length) {
+        var previewHtml = examRows.slice(0, 3).map(function (entry) {
+          var metaLine = [entry.timeText || L.examUnscheduled, entry.room].filter(Boolean).join(" ");
+          var badgeHtml = entry.countdown
+            ? '<span class="exam-badge ' + entry.countdown.state + '">' + esc(entry.countdown.label) + '</span>'
+            : '';
+          return '<div class="exam-preview-item">' +
+            '<div class="exam-preview-main">' +
+              '<div class="exam-preview-name">' + esc(entry.title) + '</div>' +
+              '<div class="exam-preview-time">' + getIcon("clock", 13) + '<span>' + esc(metaLine) + '</span></div>' +
+            '</div>' +
+            badgeHtml +
+          '</div>';
+        }).join("");
+        var moreLine = examRows.length > 3
+          ? '<div class="exam-preview-more">' + esc(L.examMore.replace("{0}", String(examRows.length))) + '</div>'
+          : '';
+        return '<button class="portal-card has-preview" data-act="open" data-v="exams">' +
+          '<div class="portal-card-top">' +
+            '<div class="portal-icon exams">' + getIcon("exams", 24) + '</div>' +
+            '<div class="portal-body">' +
+              '<div class="portal-name">' + esc(L.sections.exams) + '</div>' +
+              '<div class="portal-meta">' + esc(subtitle) + '</div>' +
+            '</div>' +
+            '<span class="portal-count-badge">' + esc(L.examCount.replace("{0}", String(examRows.length))) + '</span>' +
+            '<div class="portal-arrow">' + getIcon("chevron_right", 20) + '</div>' +
+          '</div>' +
+          '<div class="exam-preview-list">' + previewHtml + moreLine + '</div>' +
+        '</button>';
+      }
+      if (when) subtitle = L.examNoSchedule + " " + L.updated + " " + fmt(when);
+    }
     return '<button class="portal-card" data-act="open" data-v="' + esc(id) + '">' +
       '<div class="portal-icon ' + esc(id) + '">' + getIcon(id, 24) + '</div>' +
       '<div class="portal-body">' +
@@ -1061,43 +1278,49 @@ function renderHome() {
     '<button class="btn-text' + (S.clearTarget === "cache" ? ' danger' : '') + '" data-act="clear">' +
       getIcon("delete", 15) + ' <span>' + esc(S.clearTarget === "cache" ? L.confirmClear : L.clearCache) + '</span>' +
     '</button>' +
-    (S.credentialsSaved ? '<span class="footer-sep">·</span>' +
+    (S.credentialsSaved ?
       '<button class="btn-text' + (S.clearTarget === "credentials" ? ' danger' : '') + '" data-act="clear-creds">' +
         getIcon("key_off", 15) + ' <span>' + esc(S.clearTarget === "credentials" ? L.confirmClear : L.clearCredentials) + '</span>' +
       '</button>' : '') +
-    '</div>';
-
-  // Compatibility containers for unit test selectors
-  var compat = '<div class="card" style="display:none">' +
-    '<button class="btn block" data-act="check">' + esc(L.checkLogin) + '</button>' +
-    '<button class="btn fill block" data-act="signin">' + esc(L.signIn) + '</button>' +
-    (S.credentialsSaved ? '<button class="btn danger" data-act="clear-creds">' + esc(L.clearCredentials) + '</button>' : '') +
-    '</div>' +
-    '<div class="list" style="display:none">' +
-      SECTION_IDS.map(function(id) { return '<button class="item" data-act="open" data-v="' + esc(id) + '">' + esc(L.sections[id]) + '</button>'; }).join('') +
     '</div>';
 
   var notes = '<button class="portal-card" data-act="release-notes">' +
     '<div class="portal-icon plan">' + getIcon("plan", 24) + '</div><div class="portal-body">' +
     '<div class="portal-name">' + esc(L.releaseNotes) + '</div><div class="portal-meta">' + esc(L.releaseNotesHint) +
     '</div></div><div class="portal-arrow">' + getIcon("chevron_right", 20) + '</div></button>';
-  return hero + messageHtml() + menu + notes + footer + compat;
+  return hero + messageHtml() + menu + notes + footer;
 }
 
-function filterColumns(sec) {
-  var out = [];
-  for (var c = 1; c < sec.columns.length; c++) {
-    if (/(?:成绩|成績|分数|分數|绩点|績點|总评|總評|最终|最終|score|grade|gpa|mark|final)/i.test(sec.columns[c])) continue;
-    var values = {};
-    sec.rows.forEach(function (r) { filterValues(sec, c, r[c]).forEach(function (v) { values[v] = true; }); });
-    var n = Object.keys(values).length;
-    if (n >= 2 && n <= 12) out.push(c);
+var sectionIndexes = new WeakMap();
+function sectionIndex(sec) {
+  if (sectionIndexes.has(sec)) return sectionIndexes.get(sec);
+  var columns = [], choices = [], term = termColumnOf(sec);
+  for (var col = 1; col < sec.columns.length; col++) {
+    var label = sec.columns[col];
+    if (/(?:成绩|成績|分数|分數|绩点|績點|总评|總評|最终|最終|座位|座号|座號|score|grade|gpa|mark|final|seat)/i.test(label)) continue;
+    var values = new Set(), isTerm = isTermColumnName(label);
+    for (var row of sec.rows) {
+      for (var value of filterValues(sec, col, row[col])) values.add(value);
+      if (!isTerm && values.size > 12) break;
+    }
+    if (!isTerm && values.size > 12) continue;
+    choices[col] = Array.from(values).sort(isTerm ? compareTermsDesc :
+      function (left, right) { return left.localeCompare(right, undefined, { numeric: true }); });
+    if (values.size >= 2) columns.push(col);
   }
-  out.sort(function (a, b) {
-    return Number(/学期|學期|semester|term/i.test(sec.columns[b])) -
-      Number(/学期|學期|semester|term/i.test(sec.columns[a])) || a - b;
+  columns.sort(function (a, b) {
+    return Number(/学期|學期|批次|类别|類別|semester|term|batch/i.test(sec.columns[b])) -
+      Number(/学期|學期|批次|类别|類別|semester|term|batch/i.test(sec.columns[a])) || a - b;
   });
-  return out;
+  var terms = choices[term] || [];
+  var order = new Map(terms.map(function (value, index) { return [value, index]; }));
+  var rows = sec.rows.map(function (row, index) { return { r: row, i: index }; });
+  if (term >= 0) rows.sort(function (left, right) {
+    return (order.get(left.r[term]) ?? terms.length) - (order.get(right.r[term]) ?? terms.length) || left.i - right.i;
+  });
+  var index = { columns: columns, choices: choices, terms: terms, rows: rows };
+  sectionIndexes.set(sec, index);
+  return index;
 }
 function filterValues(sec, col, value) {
   if (!value) return [];
@@ -1106,16 +1329,137 @@ function filterValues(sec, col, value) {
   }
   return [value];
 }
-function rowMatches(sec, row) {
-  var q = S.query.trim().toLowerCase();
-  if (q && row.join(" ").toLowerCase().indexOf(q) < 0) return false;
+function rowMatches(sec, item, query) {
+  var row = item.r;
+  if (query) {
+    if (item.search == null) item.search = row.join(" ").toLowerCase();
+    if (!item.search.includes(query)) return false;
+  }
   if (S.filterCol >= 0 && S.filterVal && filterValues(sec, S.filterCol, row[S.filterCol]).indexOf(S.filterVal) < 0) return false;
   return true;
 }
 
+function isTermColumnName(name) {
+  return /学期|學期|semester|term/i.test(name || "") && !/建议|建議|recommended/i.test(name || "");
+}
+function termColumnOf(sec) {
+  if (!sec || !sec.columns) return -1;
+  for (var c = 1; c < sec.columns.length; c++) {
+    if (isTermColumnName(sec.columns[c])) return c;
+  }
+  return -1;
+}
+/** Parse academic term labels (e.g. "2025-2026 2", "2025-2026-1", "2025-2026 第2学期") into a descending-sortable tuple. */
+function termSortKey(raw) {
+  var s = String(raw || "").trim();
+  var nums = s.match(/\d+/g);
+  if (!nums || !nums.length) return [0, 0, 0, s];
+  var a = Number(nums[0]) || 0;
+  var b = nums.length >= 2 ? (Number(nums[1]) || 0) : 0;
+  var c = nums.length >= 3 ? (Number(nums[2]) || 0) : 0;
+  // Handle single-year labels like "2025-2" -> [2025, 2025, 2] vs "2024-2025-1" -> [2024, 2025, 1]
+  if (nums.length === 2 && a >= 1990 && b < 100) return [a, a, b, s];
+  if (nums.length === 1 && /春|spring/i.test(s)) return [a, a, 2, s];
+  if (nums.length === 1 && /秋|autumn|fall/i.test(s)) return [a, a, 1, s];
+  return [a, b, c, s];
+}
+function compareTermsDesc(a, b) {
+  var ka = termSortKey(a), kb = termSortKey(b);
+  for (var i = 0; i < 3; i++) {
+    if (kb[i] !== ka[i]) return kb[i] - ka[i];
+  }
+  return String(b).localeCompare(String(a), undefined, { numeric: true });
+}
+function matchTermSummaryValue(sec, year, sem) {
+  var col = termColumnOf(sec);
+  if (col < 0) return "";
+  var terms = sectionIndex(sec).terms;
+  var targetKey = termSortKey([year, sem].filter(Boolean).join(" "));
+  for (var i = 0; i < terms.length; i++) {
+    var k = termSortKey(terms[i]);
+    if (k[0] === targetKey[0] && k[1] === targetKey[1] && k[2] === targetKey[2]) return terms[i];
+  }
+  return "";
+}
+
+function examFieldsOf(sec) {
+  var f = { dateCol: -1, timeCol: -1, roomCol: -1, seatCol: -1, statusCol: -1 };
+  if (!sec || !sec.columns) return f;
+  for (var c = 1; c < sec.columns.length; c++) {
+    var col = sec.columns[c] || "";
+    if (f.dateCol < 0 && /考试日期|考試日期|^日期$|Exam.*Date|^Date$/i.test(col)) f.dateCol = c;
+    else if (f.timeCol < 0 && /考试时间|考試時間|时间安排|時間安排|^时间$|^時間$|Exam.*Time|^Time$/i.test(col)) f.timeCol = c;
+    else if (f.roomCol < 0 && /考试地点|考試地點|考场|考場|教室|地点|地點|Room|Location|Venue/i.test(col)) f.roomCol = c;
+    else if (f.seatCol < 0 && /座位|座号|座號|Seat/i.test(col)) f.seatCol = c;
+    else if (f.statusCol < 0 && /考试情况|考試情況|状态|狀態|情况|情況|Status/i.test(col)) f.statusCol = c;
+  }
+  return f;
+}
+function examTimeTextOf(row, f) {
+  var d = f.dateCol >= 0 ? String(row[f.dateCol] || "").trim() : "";
+  var t = f.timeCol >= 0 ? String(row[f.timeCol] || "").trim() : "";
+  if (d && t) return t.indexOf(d) >= 0 ? t : (d + " " + t);
+  return t || d;
+}
+function parseExamDateMs(text) {
+  var s = String(text || "").trim();
+  if (!s) return null;
+  var m = s.match(/(\d{4})\s*[-/年.]\s*(\d{1,2})\s*[-/月.]\s*(\d{1,2})/);
+  if (!m) return null;
+  var y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+  var tm = s.match(/(\d{1,2})\s*[:：]\s*(\d{2})/);
+  var hh = tm ? Number(tm[1]) : 9, mm = tm ? Number(tm[2]) : 0;
+  var dt = new Date(y, mo - 1, d, hh, mm, 0, 0);
+  return isNaN(dt.getTime()) ? null : dt.getTime();
+}
+function examCountdownOf(ms, nowMs) {
+  if (ms == null) return { state: "unscheduled", label: L.examUnscheduled, sortRank: 1 };
+  var nowDate = new Date(nowMs);
+  var todayStart = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate()).getTime();
+  var examDate = new Date(ms);
+  var examDayStart = new Date(examDate.getFullYear(), examDate.getMonth(), examDate.getDate()).getTime();
+  var diffDays = Math.round((examDayStart - todayStart) / 86400000);
+  if (diffDays < 0 || (diffDays === 0 && ms < nowMs - 3600000)) {
+    return { state: "past", label: L.examEnded, sortRank: 2 };
+  }
+  if (diffDays === 0) return { state: "urgent", label: L.examToday, sortRank: 0 };
+  if (diffDays === 1) return { state: "urgent", label: L.examTomorrow, sortRank: 0 };
+  if (diffDays <= 7) return { state: "soon", label: L.examInDays.replace("{0}", String(diffDays)), sortRank: 0 };
+  return { state: "upcoming", label: L.examInDays.replace("{0}", String(diffDays)), sortRank: 0 };
+}
+function sortedExamEntries(sec, nowMs) {
+  var nowVal = nowMs == null ? Date.now() : nowMs;
+  var f = examFieldsOf(sec);
+  return (sec.rows || []).map(function (r, i) {
+    var timeText = examTimeTextOf(r, f);
+    var ms = parseExamDateMs(timeText);
+    var countdown = examCountdownOf(ms, nowVal);
+    return {
+      r: r,
+      i: i,
+      title: r[0] || "",
+      timeText: timeText,
+      ms: ms,
+      room: f.roomCol >= 0 ? String(r[f.roomCol] || "").trim() : "",
+      seat: f.seatCol >= 0 ? String(r[f.seatCol] || "").trim() : "",
+      status: f.statusCol >= 0 ? String(r[f.statusCol] || "").trim() : "",
+      countdown: countdown,
+      fields: f,
+    };
+  }).sort(function (a, b) {
+    if (a.countdown.sortRank !== b.countdown.sortRank) return a.countdown.sortRank - b.countdown.sortRank;
+    if (a.countdown.sortRank === 0 && a.ms != null && b.ms != null && a.ms !== b.ms) return a.ms - b.ms;
+    if (a.countdown.sortRank === 2 && a.ms != null && b.ms != null && a.ms !== b.ms) return b.ms - a.ms;
+    return a.i - b.i;
+  });
+}
+
 function dynamicHTML(sec) {
-  var cols = filterColumns(sec);
+  var index = sectionIndex(sec), cols = index.columns;
   if (cols.indexOf(S.filterCol) < 0) { S.filterCol = cols.length ? cols[0] : -1; S.filterVal = ""; }
+  var termCol = termColumnOf(sec);
+  var isTermFilter = S.filterCol >= 0 && isTermColumnName(sec.columns[S.filterCol]);
+  var latestTerm = index.terms[0] || "";
 
   var filterHtml = '';
   if (cols.length) {
@@ -1129,12 +1473,16 @@ function dynamicHTML(sec) {
 
     var chipsHtml = '';
     if (S.filterCol >= 0) {
-      var values = {};
-      sec.rows.forEach(function (r) { filterValues(sec, S.filterCol, r[S.filterCol]).forEach(function (v) { values[v] = true; }); });
+      var sortedKeys = index.choices[S.filterCol];
+      var currentTermVal = isTermFilter && sortedKeys.length ? sortedKeys[0] : "";
       chipsHtml = '<div class="chips-scroll">' +
         '<button class="chip' + (!S.filterVal ? " on" : "") + '" aria-pressed="' + (!S.filterVal) + '" data-act="filter" data-v="">' + esc(L.all) + '</button>' +
-        Object.keys(values).sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true }); }).map(function (v) {
-          return '<button class="chip' + (S.filterVal === v ? " on" : "") + '" aria-pressed="' + (S.filterVal === v) + '" data-act="filter" data-v="' + esc(v) + '">' + esc(v) + '</button>';
+        sortedKeys.map(function (v) {
+          var isLatest = isTermFilter && v === currentTermVal && sortedKeys.length > 1;
+          var label = isLatest
+            ? '<span class="chip-badge">' + esc(L.currentTerm) + '</span><span>' + esc(v) + '</span>'
+            : esc(v);
+          return '<button class="chip' + (S.filterVal === v ? " on" : "") + '" aria-pressed="' + (S.filterVal === v) + '" data-act="filter" data-v="' + esc(v) + '">' + label + '</button>';
         }).join("") +
         '</div>';
     }
@@ -1148,14 +1496,18 @@ function dynamicHTML(sec) {
       '</div>';
   }
 
-  var rows = sec.rows.map(function (r, i) { return { r: r, i: i }; }).filter(function (x) { return rowMatches(sec, x.r); });
+  var isExams = S.section === "exams";
+  var query = S.query.trim().toLowerCase();
+  var rows = (isExams ? sortedExamEntries(sec) : index.rows).filter(function (item) { return rowMatches(sec, item, query); });
 
   // Score columns in order of authority: the final mark, then the overall mark, then any other score.
   // A course may leave one of them blank (e.g. no overall mark but a final one), so each row takes the first filled.
   var scoreCols = [];
+  var gpaCol = -1, creditCol = -1;
   for (var c = 1; c < sec.columns.length; c++) {
     var colName = sec.columns[c];
-    if (/(?:绩点|績點|gpa)/i.test(colName)) continue;
+    if (/(?:绩点|績點|gpa)/i.test(colName)) { if (gpaCol < 0) gpaCol = c; continue; }
+    if (/(?:学分|學分|credit)/i.test(colName) && creditCol < 0) creditCol = c;
     if (/(?:成绩|成績|分数|分數|总评|總評|最终|最終|score|grade|mark|final)/i.test(colName)) scoreCols.push(c);
   }
   var scoreRank = function (name) {
@@ -1163,20 +1515,67 @@ function dynamicHTML(sec) {
   };
   scoreCols.sort(function (a, b) { return scoreRank(sec.columns[a]) - scoreRank(sec.columns[b]) || a - b; });
 
+  var termCounts = {};
+  var distinctTerms = [];
+  if (termCol >= 0) {
+    rows.forEach(function (x) {
+      var tv = String(x.r[termCol] || "");
+      if (!Object.prototype.hasOwnProperty.call(termCounts, tv)) { termCounts[tv] = 0; distinctTerms.push(tv); }
+      termCounts[tv]++;
+    });
+  }
+  var groupByTerm = termCol >= 0 && distinctTerms.length > 1 && !S.filterVal;
+  var lastTermHeading = null;
+
   var cards = rows.map(function (x) {
     var key = S.section + ":" + x.i;
     var title = x.r[0] || "";
     var open = !!S.open[key];
     var score = "";
     for (var s2 = 0; s2 < scoreCols.length && !score; s2++) score = x.r[scoreCols[s2]] || "";
+
+    var pills = [];
+    if (creditCol >= 0 && x.r[creditCol]) pills.push(sec.columns[creditCol] + " " + x.r[creditCol]);
+    if (gpaCol >= 0 && x.r[gpaCol]) pills.push(sec.columns[gpaCol] + " " + x.r[gpaCol]);
+
     var subParts = [];
     for (var k = 1; k < x.r.length && subParts.length < 3; k++) {
-      if (scoreCols.indexOf(k) < 0 && x.r[k]) subParts.push(x.r[k]);
+      if (scoreCols.indexOf(k) < 0 && k !== creditCol && k !== gpaCol && !(groupByTerm && k === termCol) && x.r[k]) {
+        subParts.push(x.r[k]);
+      }
     }
 
     var detail = open ? '<div class="record-kv">' + sec.columns.map(function (colName, colIdx) {
       return x.r[colIdx] ? '<div class="k">' + esc(colName) + '</div><div class="v">' + esc(x.r[colIdx]) + '</div>' : '';
     }).join("") + '</div>' : '';
+
+    if (isExams) {
+      var timeText = x.timeText, cd = x.countdown, examFields = x.fields;
+      var examPills = [];
+      var roomVal = x.room, seatVal = x.seat;
+      if (roomVal) examPills.push(roomVal);
+      if (seatVal) examPills.push(/座|seat/i.test(seatVal) ? seatVal : L.examSeat.replace("{0}", seatVal));
+      var examSubs = [];
+      for (var ek = 1; ek < x.r.length && examSubs.length < 3; ek++) {
+        if (ek !== examFields.dateCol && ek !== examFields.timeCol && ek !== examFields.roomCol && ek !== examFields.seatCol && x.r[ek]) {
+          examSubs.push(x.r[ek]);
+        }
+      }
+      return '<div class="record-card">' +
+        '<button class="record-toggle" data-act="toggle" data-v="' + esc(key) + '">' +
+          '<div class="record-head">' +
+            '<div class="record-title">' + esc(title) + '</div>' +
+            '<div class="record-badges"><span class="exam-badge ' + cd.state + '">' + esc(cd.label) + '</span></div>' +
+          '</div>' +
+          '<div class="exam-time-row' + (cd.state === "past" ? ' past' : '') + '">' +
+            getIcon("clock", 15) + '<span>' + esc(timeText || L.examUnscheduled) + '</span>' +
+          '</div>' +
+          (examPills.length ? '<div class="record-meta-row">' + examPills.map(function (p) { return '<span class="meta-pill">' + esc(p) + '</span>'; }).join("") + '</div>' : '') +
+          (examSubs.length ? '<div class="record-sub">' + esc(examSubs.join(" ")) + '</div>' : '') +
+          detail +
+        '</button>' +
+      '</div>';
+    }
 
     var scoreBadge = "";
     if (score) {
@@ -1190,13 +1589,30 @@ function dynamicHTML(sec) {
       scoreBadge = '<div class="' + scoreClass + '">' + esc(score) + '</div>';
     }
 
-    return '<div class="record-card">' +
+    var groupHeader = "";
+    if (groupByTerm) {
+      var tv = String(x.r[termCol] || "");
+      if (tv && tv !== lastTermHeading) {
+        lastTermHeading = tv;
+        var isCurrent = tv === latestTerm;
+        groupHeader = '<div class="term-group-head">' +
+          '<span class="term-group-title' + (isCurrent ? ' current' : '') + '">' +
+            (isCurrent ? '<span class="term-group-pill">' + esc(L.currentTerm) + '</span>' : '') +
+            '<span>' + esc(tv) + '</span>' +
+          '</span>' +
+          '<span class="term-group-count">' + esc(termCounts[tv]) + '</span>' +
+        '</div>';
+      }
+    }
+
+    return groupHeader + '<div class="record-card">' +
       '<button class="record-toggle" data-act="toggle" data-v="' + esc(key) + '">' +
         '<div class="record-head">' +
           '<div class="record-title">' + esc(title) + '</div>' +
-          scoreBadge +
+          (scoreBadge ? '<div class="record-badges">' + scoreBadge + '</div>' : '') +
         '</div>' +
-        (subParts.length ? '<div class="record-sub">' + esc(subParts.join(" · ")) + '</div>' : '') +
+        (pills.length ? '<div class="record-meta-row">' + pills.map(function (p) { return '<span class="meta-pill">' + esc(p) + '</span>'; }).join("") + '</div>' : '') +
+        (subParts.length ? '<div class="record-sub">' + esc(subParts.join(" ")) + '</div>' : '') +
         detail +
       '</button>' +
     '</div>';
@@ -1208,24 +1624,20 @@ function dynamicHTML(sec) {
 
   var msgHtml = sec.message ? '<div class="msg-banner">' + esc(sec.message) + '</div>' : '';
 
-  // Hidden compatibility wrapper for unit tests expecting .rowcard or .list
-  var compatList = '<div class="list" style="display:none">' +
-    rows.map(function(x) {
-      return '<div class="rowcard"><button class="toggle" data-act="toggle" data-v="' + esc(S.section + ':' + x.i) + '">' + esc(x.r[0] || '') + '</button></div>';
-    }).join('') +
-  '</div>';
-
-  return filterHtml + '<div class="filter-results">' + statHtml + msgHtml + '<div class="records-list">' + cards + '</div>' + compatList + '</div>';
+  return filterHtml + '<div class="filter-results">' + statHtml + msgHtml + '<div class="records-list">' + cards + '</div></div>';
 }
 
 function renderSection() {
   var id = S.section, sec = sectionData(id);
   var when = savedAt(id);
+  var refreshing = S.busy || S.refreshing;
 
   var nav = '<div class="sub-nav">' +
     '<button class="btn-icon" data-act="back" aria-label="' + esc(L.back) + '">' + getIcon("arrow_back", 22) + '</button>' +
     '<div class="sub-nav-title">' + esc(L.sections[id]) + '</div>' +
-    '<button class="btn-icon' + (S.busy ? ' spin' : '') + '" data-act="refresh" aria-label="' + esc(L.refresh) + '"' + (S.busy ? ' disabled' : '') + '>' +
+    (sec ? '<button class="btn-icon" data-act="signin" aria-label="' + esc(L.signIn) + '"' + (S.busy ? ' disabled' : '') + '>' +
+      getIcon("login", 20) + '</button>' : '') +
+    '<button class="btn-icon' + (refreshing ? ' spin' : '') + '" data-act="refresh" aria-label="' + esc(L.refresh) + '"' + (refreshing ? ' disabled' : '') + '>' +
       getIcon("refresh", 20) +
     '</button>' +
   '</div>';
@@ -1286,9 +1698,30 @@ function renderSection() {
   var semesterSummaryHtml = '';
   if (id === "grades" && sec.semesterSummary && sec.semesterSummary.rows.length) {
     var columns = sec.semesterSummary.columns || [];
-    // One card per semester, stacked: a five-column table needed a sideways swipe on a phone.
-    var semesterRows = sec.semesterSummary.rows.map(function (row) {
+    var termColIdx = termColumnOf(sec);
+    var totalRows = [], termRows = [];
+    sec.semesterSummary.rows.forEach(function (row) {
+      if (/在校|在學|合计|合計|总计|總計/.test(row[0] || "")) totalRows.push(row);
+      else termRows.push(row);
+    });
+    // Sort individual semesters newest-first so the current semester sits right at the top.
+    termRows.sort(function (a, b) {
+      return compareTermsDesc([a[0], a[1]].filter(Boolean).join(" "), [b[0], b[1]].filter(Boolean).join(" "));
+    });
+    var orderedSummaryRows = totalRows.concat(termRows);
+    var collapsibleSummary = orderedSummaryRows.length > 3;
+    var visibleSummaryRows = (collapsibleSummary && !S.summaryExpanded) ? orderedSummaryRows.slice(0, 2) : orderedSummaryRows;
+    var hiddenSummaryCount = orderedSummaryRows.length - visibleSummaryRows.length;
+    var latestSummaryTerm = termRows.length ? [termRows[0][0], termRows[0][1]].filter(Boolean).join(" ") : "";
+    var anyClickable = false;
+    var semesterRows = visibleSummaryRows.map(function (row) {
       var isTotal = /在校|在學|合计|合計|总计|總計/.test(row[0] || "");
+      var rawKey = isTotal ? "" : [row[0], row[1]].filter(Boolean).join(" ");
+      var isLatest = !isTotal && rawKey === latestSummaryTerm && termRows.length > 1;
+      var matchedVal = isTotal ? "" : matchTermSummaryValue(sec, row[0], row[1]);
+      var clickable = termColIdx >= 0 && (isTotal || !!matchedVal);
+      if (clickable) anyClickable = true;
+      var isActive = clickable && S.filterCol === termColIdx && (isTotal ? !S.filterVal : S.filterVal === matchedVal);
       var name = isTotal ? row[0] : [row[0], String(row[1] || "").replace(/^(\d+)$/, "第$1学期")].filter(Boolean).join(" ");
       var stats = row.slice(2).map(function (cell, index) {
         if (!cell) return "";
@@ -1296,40 +1729,38 @@ function renderSection() {
         if (!label) return "";
         return '<span class="semester-stat"><b>' + esc(cell) + '</b><i>' + esc(label) + '</i></span>';
       }).join("");
-      return '<div class="semester-item' + (isTotal ? ' total' : '') + '">' +
-        '<div class="semester-name">' + esc(name) + '</div>' +
+      var tag = clickable ? "button" : "div";
+      var attrs = clickable ? ' type="button" data-act="pick-term" data-v="' + esc(isTotal ? "" : matchedVal) + '"' : '';
+      return '<' + tag + ' class="semester-item' + (isTotal ? ' total' : '') + (clickable ? ' clickable' : '') + (isActive ? ' active' : '') + '"' + attrs + '>' +
+        '<div class="semester-item-head"><div class="semester-name">' + esc(name) + '</div>' +
+        (isLatest ? '<span class="semester-tag">' + esc(L.currentTerm) + '</span>' : '') + '</div>' +
         (stats ? '<div class="semester-stats">' + stats + '</div>' : '') +
-      '</div>';
+      '</' + tag + '>';
     }).join('');
+    var toggleSummaryBtn = collapsibleSummary
+      ? '<button type="button" class="btn-text" style="width:100%;justify-content:center;padding:8px" data-act="toggle-summary">' +
+          esc(S.summaryExpanded ? L.lessTerms : L.moreTerms.replace("{0}", String(hiddenSummaryCount))) +
+        '</button>'
+      : '';
     semesterSummaryHtml = '<div class="semester-summary-card" role="region" aria-label="' + esc(sec.semesterSummary.title || '') + '">' +
-      '<div class="semester-summary-title">' + esc(sec.semesterSummary.title || '') + '</div>' +
-      '<div class="semester-list">' + semesterRows + '</div></div>';
+      '<div class="semester-summary-head"><div class="semester-summary-title">' + esc(sec.semesterSummary.title || '') + '</div>' +
+      (anyClickable ? '<span class="semester-summary-hint">' + esc(L.tapTermHint) + '</span>' : '') + '</div>' +
+      '<div class="semester-list">' + semesterRows + '</div>' + toggleSummaryBtn + '</div>';
   }
-
-  // Hidden compat panel for unit tests expecting .panel .grid .block
-  var compatSummary = (sec.summary && sec.summary.length) ? (
-    '<div class="panel" style="display:none"><div class="grid">' +
-    sec.summary.map(function(s) {
-      return '<div class="block"><div class="k">' + esc(s.label) + '</div><div class="v">' + esc(s.value) + '</div></div>';
-    }).join('') +
-    '</div></div>'
-  ) : '';
-
-  var compatSignin = '<button class="btn fill block" data-act="signin" style="display:none">' + esc(L.signIn) + '</button>';
 
   // Student details describe one person: show them as a profile, without search or filters.
   if (id === "overview") {
     var profile = sec.rows.filter(function (r) { return r[0] && r[1]; }).map(function (r) {
       return '<div class="profile-row"><span class="k">' + esc(r[0]) + '</span><span class="v">' + esc(r[1]) + '</span></div>';
     }).join("");
-    return nav + messageHtml() + compatSignin +
+    return nav + messageHtml() +
       (when ? '<div class="kpi-panel-head" style="margin-bottom:8px;justify-content:flex-end"><span>' +
         esc(L.updated + ' ' + fmt(when)) + '</span></div>' : '') +
       (profile ? '<div class="profile-card">' + profile + '</div>' : '<div class="empty-box"><div class="empty-text">' + esc(L.notQueried) + '</div></div>') +
       (sec.message ? '<div class="msg-banner">' + esc(sec.message) + '</div>' : '');
   }
 
-  return nav + messageHtml() + compatSignin + semesterSummaryHtml + summaryHtml + compatSummary + searchBar + '<div id="dyn">' + dynamicHTML(sec) + '</div>';
+  return nav + messageHtml() + semesterSummaryHtml + summaryHtml + searchBar + '<div id="dyn">' + dynamicHTML(sec) + '</div>';
 }
 
 /* Shown near the top, right under the control that caused it, so a failed refresh is never off screen. */
@@ -1339,9 +1770,18 @@ function messageHtml() {
 
 function render() {
   window.__CurSimpleComponentHasBack = S.view !== "home";
+  var input = document.activeElement;
+  var searchFocused = input && input.getAttribute("data-act") === "query";
+  var selection = searchFocused ? [input.selectionStart, input.selectionEnd] : null;
   var body = S.view === "release-notes" ? renderReleaseNotes() : S.view === "section" && S.section ? renderSection() : renderHome();
-  var status = S.busy ? '<div class="loading-indicator">' + getIcon("refresh", 18, "spin") + ' <span>' + esc(S.progress || L.working) + '</span></div>' : '';
+  var status = S.busy || (S.refreshing && S.view === "section" && !sectionData(S.section))
+    ? '<div class="loading-indicator">' + getIcon("refresh", 18, "spin") + ' <span>' + esc(S.progress || L.working) + '</span></div>' : '';
   document.getElementById("app").innerHTML = body + status;
+  var replacement = selection && app.querySelector('input[data-act="query"]');
+  if (replacement && replacement.value === input.value) {
+    replacement.focus({ preventScroll: true });
+    replacement.setSelectionRange(selection[0], selection[1]);
+  }
 }
 
 function syncFilterRail(current, next) {
@@ -1369,12 +1809,19 @@ function refreshDyn() {
   next.innerHTML = dynamicHTML(sec);
   var results = el.querySelector(".filter-results");
   var nextResults = next.querySelector(".filter-results");
-  if (!results || !nextResults) { el.innerHTML = next.innerHTML; return; }
+  if (!results || !nextResults) { el.replaceChildren(...next.childNodes); return; }
+  // Keep semester summary highlight synced with chip selection without rebuilding the DOM.
+  var tc = termColumnOf(sec);
+  app.querySelectorAll('.semester-item[data-act="pick-term"]').forEach(function (btn) {
+    var val = btn.getAttribute("data-v") || "";
+    var active = tc >= 0 && S.filterCol === tc && S.filterVal === val;
+    btn.classList.toggle("active", active);
+  });
   [".filter-tabs", ".chips-scroll"].forEach(function (selector) {
     var currentRail = el.querySelector(selector), nextRail = next.querySelector(selector);
     if (!syncFilterRail(currentRail, nextRail) && currentRail && nextRail) currentRail.replaceWith(nextRail);
   });
-  results.innerHTML = nextResults.innerHTML;
+  results.replaceWith(nextResults);
 }
 
 /* ---- User Action Handlers ---- */
@@ -1390,7 +1837,10 @@ function setFilter(v) { S.filterVal = v; refreshDyn(); }
 function toggleRow(key) { S.open[key] = !S.open[key]; refreshDyn(); }
 function refreshSection() {
   var id = S.section;
-  if (id) task(function () { return refreshOne(id); });
+  if (id && S.backgroundRefresh && activeEntry()) {
+    S.message = "";
+    fetchSnapshot([id]).catch(function (error) { S.message = errorText(error); }).then(render);
+  } else if (id) task(function () { return refreshOne(id); });
 }
 /* Only confirms the login. Stored results change only after signing in, a manual refresh, or clearing the cache. */
 function checkLoginButton() { task(checkExistingSession); }
@@ -1441,6 +1891,21 @@ function signIn() {
     S.message = errorText(e); render();
   });
 }
+function previewPortal() {
+  if (S.busy) return;
+  var a = activeEntry();
+  var isVerified = !!(a && !a.loginIssue && S.verifiedAccountId === S.state.activeAccountId);
+  var url = isVerified ? "" : LOGIN_URL;
+  if (S.previewSupported) {
+    callPage("openPreview", { url: url, title: L.previewPortal }).catch(function (e) {
+      S.message = errorText(e); render();
+    });
+    return;
+  }
+  callPage("openLogin", { url: LOGIN_URL, title: L.previewPortal, helpText: "", actions: [], autoSubmit: false }).catch(function (e) {
+    S.message = errorText(e); render();
+  });
+}
 
 /* ---- Event Listeners ---- */
 var app = document.getElementById("app");
@@ -1453,14 +1918,29 @@ app.addEventListener("click", function (ev) {
   var act = el.getAttribute("data-act"), v = el.getAttribute("data-v") || "";
   if (act === "open") openSection(v);
   else if (act === "back") backHome();
-  else if (act === "release-notes") { S.view = "release-notes"; render(); }
+  else if (act === "release-notes") {
+    S.view = "release-notes";
+    render();
+    if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
+  }
   else if (act === "refresh") refreshSection();
   else if (act === "check") checkLoginButton();
   else if (act === "signin") signIn();
+  else if (act === "preview") previewPortal();
   else if (act === "clear") clearCache();
   else if (act === "clear-creds") clearCredentials();
   else if (act === "toggle") toggleRow(v);
   else if (act === "filter") setFilter(v);
+  else if (act === "pick-term") {
+    var sec = S.section ? sectionData(S.section) : null;
+    var tc = termColumnOf(sec);
+    if (tc >= 0) {
+      S.filterCol = tc;
+      S.filterVal = v;
+      render();
+    }
+  }
+  else if (act === "toggle-summary") { S.summaryExpanded = !S.summaryExpanded; render(); }
   else if (act === "filter-column") { S.filterCol = Number(v); S.filterVal = ""; refreshDyn(); }
 });
 app.addEventListener("input", function (ev) {
@@ -1497,6 +1977,18 @@ function start(attempt) {
         render();
       }).catch(function () {});
     });
+    CurSimplePage.on("credentialsChanged", function (ev) {
+      if (ev && typeof ev.credentialsSaved === "boolean") {
+        S.credentialsSaved = ev.credentialsSaved;
+        render();
+      }
+    });
+    CurSimplePage.on("previewClosed", function (ev) {
+      if (ev && typeof ev.credentialsSaved === "boolean") {
+        S.credentialsSaved = ev.credentialsSaved;
+        render();
+      }
+    });
     loginListenerAttached = true;
   }
   callPage("init").then(function (init) {
@@ -1505,8 +1997,12 @@ function start(attempt) {
     document.documentElement.lang = loc;
     applyTheme(init.theme);
     S.credentialsSaved = !!init.credentialsSaved;
+    S.previewSupported = init.previewSupported === true;
     S.runOrigin = typeof init.runOrigin === "string" ? init.runOrigin : "";
     S.lastSyncAt = Number(init.lastSyncAt || 0);
+    S.backgroundRefresh = init.backgroundRefresh === true;
+    S.batchedRefresh = !S.backgroundRefresh && typeof init.lastSyncAt === "number";
+    S.homeRefreshing = init.homeRefreshing === true;
     return callPage("storageGet", { key: "state" });
   }).then(function (r) {
     S.state = loadState(r && r.value);
@@ -1516,6 +2012,23 @@ function start(attempt) {
     var active = S.state.accounts[S.state.activeAccountId];
     var lastSync = Number(S.lastSyncAt || 0);
     var verifiedAt = Number((active && active.verifiedAt) || 0);
+    if (S.backgroundRefresh) {
+      var missing = SECTION_IDS.filter(function (id) { return !sectionEntry(id); });
+      if (S.homeRefreshing || (active && !active.loginIssue)) {
+        fetchSnapshot(missing.length ? missing : SECTION_IDS, true, S.homeRefreshing, lastSync <= verifiedAt)
+          .catch(function () {}).then(render);
+      } else if (lastSync && !active) {
+        boundedLoginCheck(readLoginStatus, LOGIN_CHECK_TIMEOUT_MS).then(recordVerifiedAccount)
+          .then(function () { return refreshSections(); }).catch(function () {}).then(render);
+      }
+      return;
+    }
+    if (S.batchedRefresh && lastSync > verifiedAt && !active) {
+      boundedLoginCheck(function () { return probe().then(readLoginStatus); }, LOGIN_CHECK_TIMEOUT_MS)
+        .then(recordVerifiedAccount).then(function () { return refreshSections(); })
+        .catch(function () {}).then(render);
+      return;
+    }
     if (!lastSync && verifiedAt && Date.now() - verifiedAt < 24 * 60 * 60 * 1000) {
       // The session was confirmed after a recent timetable sync, so it stands for this visit too.
       S.verifiedAccountId = S.state.activeAccountId;

@@ -32,14 +32,14 @@ function clean(value) {
     .replace(/\s+/g, " ").trim();
 }
 
-function docOf(html) {
+function docOf(html, scripts) {
   const doc = new DOMParser().parseFromString(String(html), "text/html");
+  if (scripts) doc.querySelectorAll("script").forEach((node) => scripts.push(node.textContent));
   doc.querySelectorAll("script,style,noscript,template").forEach((node) => node.remove());
   return doc;
 }
 
-function parseHomeAccount(html) {
-  const doc = docOf(html);
+function parseHomeAccount(html, doc = docOf(html)) {
   const header = clean(doc.body.textContent).slice(0, 5000);
   if (!/我的账户|我的帐户|我的賬戶|退出|logout|学籍信息|學籍資訊/i.test(header)) return null;
   const match = header.match(/([^\s()（）]{1,40})\s*[(（]\s*(\d{7,25})\s*[)）]\s*(?:学生|本科生|研究生|Student)/i);
@@ -65,8 +65,8 @@ function matrixOf(table) {
   return matrix;
 }
 
-const HEADER_TERMS = /课程|課程|考试|考試|科目|成绩|成績|学分|學分|绩点|績點|学期|學期|时间|時間|地点|地點|性质|性質|类别|類別|要求|完成|获得|獲得|培养|培養|Course|Credit|Grade|Score|GPA|Semester|Exam|Date|Room/i;
-const EMPTY_TEXT = /暂无(?:成绩|数据|记录|课程)|没有(?:成绩|数据|记录)|無(?:成績|資料|記錄)|查无数据|No (?:records|data|results)/i;
+const HEADER_TERMS = /课程|課程|考试|考試|科目|成绩|成績|学分|學分|绩点|績點|学期|學期|时间|時間|日期|地点|地點|考场|考場|座位|座号|座號|批次|性质|性質|类别|類別|要求|完成|获得|獲得|培养|培養|Course|Credit|Grade|Score|GPA|Semester|Exam|Date|Time|Room|Seat|Batch/i;
+const EMPTY_TEXT = /暂无(?:成绩|数据|记录|课程|考试)|没有(?:成绩|数据|记录|考试)|無(?:成績|資料|記錄|考試)|查无数据|No (?:records|data|results|exams)/i;
 
 const MARK = /^[√✓✔●○◎☑]$/;
 const SUMMARY_LABEL = /小计|總計|总计|合计|合計|应修学分|應修學分|全程|Subtotal|Total/i;
@@ -181,8 +181,7 @@ function creditTotals(doc) {
   return totals;
 }
 
-function tableResult(html, sectionId) {
-  const doc = docOf(html);
+function tableResult(doc, sectionId) {
   const candidates = [];
   for (const table of doc.querySelectorAll("table")) {
     if (table.querySelector("table")) continue;
@@ -191,6 +190,7 @@ function tableResult(html, sectionId) {
       if (parent.hidden || /display\s*:\s*none/i.test(parent.getAttribute("style") || "") || parent.getAttribute("aria-hidden") === "true") hidden = true;
     }
     if (hidden) continue;
+    if (sectionId === "grades" && isSemesterTable(table)) continue;
     let matrix = matrixOf(table);
     let headerRow = -1, score = 0;
     for (let r = 0; r < Math.min(matrix.length, 5); r++) {
@@ -305,8 +305,7 @@ function gradeJsonResult(source, ctx) {
   };
 }
 
-function overviewResult(html, ctx) {
-  const doc = docOf(html);
+function overviewResult(doc, ctx) {
   const rows = [];
   for (const row of doc.querySelectorAll("tr")) {
     const cells = Array.from(row.cells).map((cell) => clean(cell.textContent));
@@ -324,15 +323,23 @@ function overviewResult(html, ctx) {
   } : null;
 }
 
-function gradeSemesterSummary(html, ctx) {
-  const doc = docOf(html);
+function isSemesterTable(table) {
+  for (const row of table.rows) {
+    if (row.cells.length < 3) continue;
+    const text = clean(row.textContent);
+    if (!text) continue;
+    return /学年|學年/.test(text) && /学期|學期/.test(text) &&
+      !Array.from(row.cells).some((cell) => /^(?:课程|課程|科目|Course)(?:名|代码|代碼|编号|編號|$|\s+(?:Name|Code))/i.test(clean(cell.textContent)));
+  }
+  return false;
+}
+
+function gradeSemesterSummary(doc, ctx) {
   for (const table of doc.querySelectorAll("table")) {
+    if (!isSemesterTable(table)) continue;
     const rows = Array.from(table.rows).map((row) => Array.from(row.cells).map((cell) => clean(cell.textContent)))
       .filter((row) => row.length >= 3 && row.some(Boolean));
     if (rows.length < 2) continue;
-    const headerText = rows[0].join(" ");
-    // The school may merge the header cells, so the marker can sit in one cell or spread across two.
-    if (!/学年|學年/.test(headerText) || !/学期|學期/.test(headerText)) continue;
     // Any row that only names the columns is a header; the last one carries the column labels.
     const headerRows = rows.filter((row) => {
       const text = row.join(" ");
@@ -349,8 +356,7 @@ function gradeSemesterSummary(html, ctx) {
 }
 
 /** The "view all semesters" link on the grade page; its table carries each term's GPA. */
-function allSemestersLink(html, base, scope) {
-  const doc = docOf(html);
+function allSemestersLink(doc, base, scope) {
   for (const a of doc.querySelectorAll("a[href]")) {
     const text = clean(a.textContent) || clean(a.getAttribute("title"));
     if (!/所有学期|所有學期|查看所有|學期成績|学期成绩|全部学期|全部學期/.test(text)) continue;
@@ -360,14 +366,20 @@ function allSemestersLink(html, base, scope) {
   return null;
 }
 
-function parseSectionPage(html, sectionId, ctx) {
-  let result = sectionId === "overview" ? overviewResult(html, ctx) :
-    (sectionId === "grades" || sectionId === "external" ? gradeJsonResult(html, ctx) : null) || tableResult(html, sectionId);
-  if (!result && EMPTY_TEXT.test(clean(docOf(html).body.textContent))) {
+function sectionSource(html) {
+  const scripts = [];
+  return { html, doc: docOf(html, scripts), scripts };
+}
+
+function parseSectionPage(source, sectionId, ctx) {
+  const { html, doc } = typeof source === "string" ? sectionSource(source) : source;
+  let result = sectionId === "overview" ? overviewResult(doc, ctx) :
+    ((sectionId === "grades" || sectionId === "external") && /^\s*[[{]/.test(html) ? gradeJsonResult(html, ctx) : null) || tableResult(doc, sectionId);
+  if (!result && EMPTY_TEXT.test(clean(doc.body.textContent))) {
     result = { columns: words(ctx, ["项目", "内容"], ["項目", "內容"], ["Field", "Value"]), rows: [] };
   }
   if (result && sectionId === "grades") {
-    const semesterSummary = gradeSemesterSummary(html, ctx);
+    const semesterSummary = gradeSemesterSummary(doc, ctx);
     if (semesterSummary) result.semesterSummary = semesterSummary;
   }
   return result;
@@ -390,8 +402,8 @@ function allowedReadUrl(value, base, sectionId, scope) {
   return HOME_ORIGIN + url.pathname + url.search;
 }
 
-function queryLinks(html, base, sectionId, scope) {
-  const doc = new DOMParser().parseFromString(html, "text/html");
+function queryLinks(source, base, sectionId, scope) {
+  const { doc, scripts } = typeof source === "string" ? sectionSource(source) : source;
   const found = [];
   for (const a of doc.querySelectorAll("a[href],iframe[src]")) {
     const url = allowedReadUrl(a.getAttribute("href") || a.getAttribute("src"), base, sectionId, scope);
@@ -401,23 +413,49 @@ function queryLinks(html, base, sectionId, scope) {
   for (const form of doc.querySelectorAll("form[action]")) {
     const url = allowedReadUrl(form.getAttribute("action"), base, sectionId, scope);
     if (!url) continue;
-    const body = new URLSearchParams();
+    const baseBody = new URLSearchParams();
+    let batchSelect = null;
     for (const input of form.querySelectorAll("input[name],select[name]")) {
       if (input.type === "password" || /submit|button|file/.test(input.type)) continue;
       if (/^(?:checkbox|radio)$/.test(input.type) && !input.checked) continue;
-      const all = input.tagName === "SELECT" ? Array.from(input.options).find((o) => /^全部|所有|All$/i.test(clean(o.textContent))) : null;
-      body.set(input.name, all ? all.value : input.value || "");
+      if (input.tagName === "SELECT") {
+        const options = Array.from(input.options);
+        const all = options.find((o) => /^全部|所有|All$/i.test(clean(o.textContent)));
+        if (all) {
+          baseBody.set(input.name, all.value);
+        } else if (sectionId === "exams" && !batchSelect && /batch|exam|批次/i.test(input.name)) {
+          const usable = options.filter((o) => o.value && !/^请|^請|^select|^choose|^\.\.\.$/i.test(clean(o.textContent)));
+          if (usable.length > 1) {
+            batchSelect = { name: input.name, values: [...new Set(usable.map((option) => option.value))].slice(0, HOME_MAX_PAGES) };
+            continue;
+          }
+          baseBody.set(input.name, usable[0] ? usable[0].value : input.value || "");
+        } else {
+          baseBody.set(input.name, input.value || "");
+        }
+      } else {
+        baseBody.set(input.name, input.value || "");
+      }
     }
-    if ((form.method || "").toUpperCase() === "POST") found.push({ url, method: "POST", body: body.toString() });
-    else {
-      const target = new URL(url);
-      body.forEach((value, key) => target.searchParams.set(key, value));
-      found.push({ url: HOME_ORIGIN + target.pathname + target.search, method: "GET" });
+    const variants = batchSelect
+      ? batchSelect.values.map((val) => {
+          const params = new URLSearchParams(baseBody);
+          params.set(batchSelect.name, val);
+          return params;
+        })
+      : [baseBody];
+    for (const body of variants) {
+      if ((form.method || "").toUpperCase() === "POST") found.push({ url, method: "POST", body: body.toString() });
+      else {
+        const target = new URL(url);
+        body.forEach((value, key) => target.searchParams.set(key, value));
+        found.push({ url: HOME_ORIGIN + target.pathname + target.search, method: "GET" });
+      }
+      if (batchSelect) found[found.length - 1].examBatch = true;
     }
   }
   // AJAX table URLs may be declared in scripts instead of links.
-  const scripts = Array.from(doc.querySelectorAll("script")).map((script) => script.textContent).join("\n");
-  for (const match of scripts.matchAll(/["']([^"'\r\n]*(?:grade|Grade|plan|Plan)[^"'\r\n]*\.action(?:\?[^"'\r\n]*)?)["']/g)) {
+  for (const match of scripts.join("\n").matchAll(/["']([^"'\r\n]*(?:grade|Grade|plan|Plan|exam|Exam)[^"'\r\n]*\.action(?:\?[^"'\r\n]*)?)["']/g)) {
     const url = allowedReadUrl(match[1], base, sectionId, scope);
     if (url) found.push({ url, method: "GET" });
   }
@@ -425,10 +463,11 @@ function queryLinks(html, base, sectionId, scope) {
   const history = sectionId === "grades" ? found.filter((page) =>
     /\/person!historyCourseGrade(?:Table)?\.action$/.test(new URL(page.url).pathname),
   ) : [];
-  const selected = history.length ? history : found;
-  return selected.filter((page, index) => selected.findIndex((other) =>
-    other.url === page.url && other.method === page.method && other.body === page.body,
-  ) === index);
+  return history.length ? history : found;
+}
+
+function pageKey(page) {
+  return page.method + " " + page.url + " " + (page.body || "");
 }
 
 async function readPage(ctx, url, options = {}) {
@@ -443,7 +482,8 @@ async function readPage(ctx, url, options = {}) {
     const html = await response.text();
     if (html.length > 2 * 1024 * 1024) throw new Error(words(ctx, "查询结果过大，请缩小查询范围。", "查詢結果過大，請縮小查詢範圍。",
       "The response is too large. Narrow your query."));
-    if (!/请不要过快点击|請不要過快點擊|操作过于频繁|操作過於頻繁/.test(clean(docOf(html).body.textContent))) return html;
+    if (!/请不要过快点击|請不要過快點擊|操作过于频繁|操作過於頻繁/.test(html) ||
+        !/请不要过快点击|請不要過快點擊|操作过于频繁|操作過於頻繁/.test(clean(docOf(html).body.textContent))) return html;
     if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 1200 * (attempt + 1)));
   }
   throw new Error(words(ctx, "教务系统暂时限制了连续查询，请稍后刷新。本机上次结果已保留。",
@@ -467,13 +507,14 @@ function menuEntry(html, pattern) {
   return null;
 }
 
-async function resolveMenuEntry(ctx, html, pattern) {
+async function resolveMenuEntry(ctx, html, pattern, session) {
   const direct = menuEntry(html, pattern);
   if (direct) return direct;
   if (!/home!submenus\.action\?menu\.id=/.test(html)) return null;
-  const submenu = await readPage(ctx, HOME_ORIGIN + "/eams/home!submenus.action?menu.id=", {
+  const load = () => readPage(ctx, HOME_ORIGIN + "/eams/home!submenus.action?menu.id=", {
     headers: { "X-Requested-With": "XMLHttpRequest" },
   });
+  const submenu = await (session ? (session.submenu ||= load()) : load());
   return menuEntry(submenu, pattern);
 }
 
@@ -482,7 +523,7 @@ async function homePage(ctx) {
   if (typeof document !== "undefined" && typeof location !== "undefined" &&
       location.origin === HOME_ORIGIN && location.pathname === "/eams/home.action") {
     const loaded = document.documentElement.outerHTML;
-    if (parseHomeAccount(loaded) && menuEntry(loaded, /./)) return loaded;
+    if (parseHomeAccount(loaded)) return loaded;
   }
   return readPage(ctx, HOME_ORIGIN + "/eams/home.action");
 }
@@ -503,12 +544,28 @@ export async function checkLogin(ctx) {
 }
 
 export async function sync(ctx) {
-  const id = ctx.action && ctx.action.sectionId;
+  if (ctx.action?.homeRefresh === "merge") return mergeStoredSections(ctx, ctx.action.snapshot);
+  if (ctx.action?.homeRefresh === "read") {
+    const ids = Array.isArray(ctx.action.sectionIds) ? ctx.action.sectionIds : Object.keys(HOME_PATHS);
+    return readSections(ctx, ids);
+  }
+  if (ctx.action && Array.isArray(ctx.action.sectionIds)) return readSections(ctx, ctx.action.sectionIds);
+  return readSection(ctx, ctx.action && ctx.action.sectionId);
+}
+
+async function readSection(ctx, id, session) {
   if (!Object.prototype.hasOwnProperty.call(HOME_PATHS, id)) throw new Error("Invalid section");
   const captured = ctx.action.pageHtml;
+  const capture = captured ? sectionSource(captured) : null;
   let account, start = HOME_PATHS[id] ? HOME_ORIGIN + HOME_PATHS[id] : null, scope;
   if (captured) {
-    account = parseHomeAccount(captured);
+    account = parseHomeAccount(captured, capture.doc);
+  } else if (session) {
+    account = session.account;
+    if (!start) {
+      const entry = await resolveMenuEntry(ctx, session.home, HOME_MENU_ENTRIES[id], session);
+      if (entry) { start = entry.url; scope = entry.scope; }
+    }
   } else if (start) {
     account = await currentAccount(ctx, true);
   } else {
@@ -516,44 +573,45 @@ export async function sync(ctx) {
     const home = await homePage(ctx);
     account = parseHomeAccount(home);
     const entry = account && await resolveMenuEntry(ctx, home, HOME_MENU_ENTRIES[id]);
-    if (account && !entry) throw new Error(words(ctx,
-      "教务系统菜单里没有找到这一项。请打开教务页面，进入查询后点击「保存当前查询」。",
-      "教務系統選單裡沒有找到這一項。請開啟教務頁面，進入查詢後點擊「儲存目前查詢」。",
-      "This item is not in the academic menu. Open the academic page, run the query, then save the current query."));
     if (entry) { start = entry.url; scope = entry.scope; }
   }
   if (!account) return { loggedIn: false };
+  if (!captured && !start) throw new Error(words(ctx,
+    "教务系统菜单里没有找到这一项。请打开教务页面，进入查询后点击「保存当前查询」。",
+    "教務系統選單裡沒有找到這一項。請開啟教務頁面，進入查詢後點擊「儲存目前查詢」。",
+    "This item is not in the academic menu. Open the academic page, run the query, then save the current query."));
   const queue = [{ url: start, method: "GET" }];
-  const visited = new Set();
+  const scheduled = new Set([pageKey(queue[0])]);
   let semesterSummary = null;
   const results = [];
   let pages = 0;
   while (queue.length && pages < HOME_MAX_PAGES) {
     const page = queue.shift();
-    const key = page.method + " " + page.url + " " + (page.body || "");
-    if (visited.has(key)) continue;
-    visited.add(key);
-    const html = captured || await readPage(ctx, page.url, page.method === "POST" ? {
+    const source = capture || sectionSource(await readPage(ctx, page.url, page.method === "POST" ? {
       method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" }, body: page.body,
-    } : {});
+    } : {}));
     pages++;
-    const parsed = parseSectionPage(html, id, ctx);
+    const parsed = parseSectionPage(source, id, ctx);
+    if (page.examBatch && !parsed) throw new Error(words(ctx,
+      "有考试批次未能读取，请稍后重试。", "有考試批次未能讀取，請稍後再試。", "An exam batch could not be read. Try again later."));
     if (parsed) results.push(parsed);
-    // The per-semester GPA table lives behind the grade page's "all semesters" link, not on the list itself.
-    if (id === "grades" && !semesterSummary && !captured) {
-      const link = allSemestersLink(html, page.url, scope);
-      if (link && pages < HOME_MAX_PAGES) {
-        pages++;
-        semesterSummary = gradeSemesterSummary(await readPage(ctx, link), ctx);
-      }
-    }
     if (captured) break;
-    for (const next of queryLinks(html, page.url, id, scope)) {
-      const nextKey = next.method + " " + next.url + " " + (next.body || "");
-      if (!visited.has(nextKey)) queue.push(next);
+    const links = queryLinks(source, page.url, id, scope);
+    if (id === "grades") {
+      semesterSummary ||= parsed ? parsed.semesterSummary : gradeSemesterSummary(source.doc, ctx);
+      const link = !semesterSummary && allSemestersLink(source.doc, page.url, scope);
+      if (link) links.unshift({ url: link, method: "GET" });
     }
+    for (const next of links) {
+      const nextKey = pageKey(next);
+      if (scheduled.has(nextKey)) continue;
+      scheduled.add(nextKey);
+      queue.push(next);
+      if (scheduled.size > HOME_MAX_PAGES) break;
+    }
+    if (scheduled.size > HOME_MAX_PAGES) break;
   }
-  if (queue.some((page) => !visited.has(page.method + " " + page.url + " " + (page.body || "")))) throw new Error(words(ctx, "结果分页较多，请打开教务页面完成查询后保存。",
+  if (queue.length) throw new Error(words(ctx, "结果分页较多，请打开教务页面完成查询后保存。",
     "結果分頁較多，請開啟教務頁面完成查詢後儲存。", "More pages remain. Open the academic page and save the completed query."));
   if (!results.length) throw new Error(words(ctx,
     "没有读取到完整结果。请点击「打开教务页面」，完成查询后点击「保存当前查询」。",
@@ -561,17 +619,34 @@ export async function sync(ctx) {
     "No complete result was found. Open the academic page, run your query, then save the current query."));
   const primary = results.reduce((best, result) => result.rows.length > best.rows.length ? result : best);
   if (semesterSummary && !primary.semesterSummary) primary.semesterSummary = semesterSummary;
-  const sameColumns = results.filter((result) => JSON.stringify(result.columns) === JSON.stringify(primary.columns));
+  const columns = [...primary.columns];
+  const primaryKey = JSON.stringify(columns);
+  const tables = results.filter((result) => result.rows.length && (id === "exams" || JSON.stringify(result.columns) === primaryKey));
+  if (id === "exams") {
+    for (const table of tables) {
+      for (const label of table.columns.slice(1)) {
+        if (!columns.includes(label)) columns.push(label);
+      }
+    }
+    if (columns.length > 24) throw new Error(words(ctx, "各批次考试字段过多，请分批查询。",
+      "各批次考試欄位過多，請分批查詢。", "Too many fields across exam batches. Query them separately."));
+  }
   const seenRows = new Set();
-  const rows = sameColumns.flatMap((result) => result.rows).filter((row) => {
-    const key = JSON.stringify(row);
-    if (seenRows.has(key)) return false;
-    seenRows.add(key);
-    return true;
-  });
+  const rows = [];
+  for (const table of tables) {
+    const order = id === "exams" && JSON.stringify(table.columns) !== JSON.stringify(columns)
+      ? columns.map((label, index) => index ? table.columns.indexOf(label) : 0) : null;
+    for (const original of table.rows) {
+      const row = order ? order.map((index) => original[index] || "") : original;
+      const key = JSON.stringify(row);
+      if (seenRows.has(key)) continue;
+      seenRows.add(key);
+      rows.push(row);
+    }
+  }
   if (rows.length > HOME_MAX_ROWS) throw new Error(words(ctx, "查询结果过多，请缩小范围后再试。",
     "查詢結果過多，請縮小範圍後再試。", "Too many results. Narrow your query."));
-  if (!captured) {
+  if (!captured && !session) {
     const after = await currentAccount(ctx);
     if (!after) return { loggedIn: false };
     if (after.id !== account.id) throw new Error(words(ctx,
@@ -587,8 +662,95 @@ export async function sync(ctx) {
     "已儲存目前教務頁面的查詢結果，範圍以頁面所選條件為準。",
     "Saved the current academic page results. The scope follows the filters selected on that page.") : "";
   return { loggedIn: true, account, section: {
-    id, columns: primary.columns, rows, summary, message,
+    id, columns, rows, summary, message,
     // The per-semester GPA table sits above the course list; it used to be parsed and then dropped here.
     semesterSummary: primary.semesterSummary || null,
   } };
+}
+
+async function readSections(ctx, requested) {
+  const ids = [...new Set(requested)].slice(0, Object.keys(HOME_PATHS).length);
+  if (!ids.length || ids.some((id) => !Object.prototype.hasOwnProperty.call(HOME_PATHS, id))) {
+    return { error: "invalid_result" };
+  }
+  if (typeof location !== "undefined" && /\/(?:local)?login(?:\.action)?(?:;|$)|\/(?:sso|cas)(?:\/|$)/i.test(location.pathname)) {
+    return { loggedIn: false };
+  }
+  const deadline = Date.now() + 28_000;
+  const collectUntil = deadline - 8000;
+  let collecting = true;
+  const bounded = {
+    ...ctx,
+    network: { fetch: (url, options) => {
+      const remaining = (collecting ? collectUntil : deadline) - Date.now();
+      if (remaining <= 0) throw Object.assign(new Error("Query timed out"), { code: "timeout" });
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), Math.min(remaining, 7000));
+      return Promise.resolve().then(() => ctx.network.fetch(url, { ...options, signal: controller.signal }))
+        .then(async (response) => {
+          // Keep the deadline active until the body has been read too.
+          const body = response.ok ? await response.text() : "";
+          return { ok: response.ok, status: response.status, text: () => body };
+        }).catch((error) => {
+          if (controller.signal.aborted) error = Object.assign(new Error("Query timed out"), { code: "timeout" });
+          throw error;
+        }).finally(() => clearTimeout(timer));
+    } },
+  };
+  const home = await homePage(bounded);
+  const account = parseHomeAccount(home);
+  if (!account) return { loggedIn: false };
+  const session = { home, account };
+  const sections = {};
+  const failures = {};
+  let next = 0;
+  // Reserve time to verify the account after collecting any successful sections.
+  async function collect() {
+    while (next < ids.length && Date.now() < collectUntil) {
+      const id = ids[next++];
+      try {
+        sections[id] = (await readSection(bounded, id, session)).section;
+      } catch (error) {
+        failures[id] = error.code || "query_failed";
+      }
+    }
+  }
+  await Promise.all([collect(), collect()]);
+  collecting = false;
+  while (next < ids.length) failures[ids[next++]] = "timeout";
+  if (Object.keys(sections).length) {
+    const after = await currentAccount(bounded);
+    if (!after) return { loggedIn: false };
+    if (after.id !== account.id) return { error: "account_changed" };
+  }
+  return { loggedIn: true, account, sections, failures };
+}
+
+function mergeStoredSections(ctx, result) {
+  const snapshot = JSON.parse(ctx.state.get("state") || "{}");
+  const id = snapshot.activeAccountId;
+  const entry = id && snapshot.accounts && snapshot.accounts[id];
+  if (!entry || !entry.verifiedAt) return { pause: true, error: "login_required" };
+  if (result.loggedIn === false || result.error === "account_changed" ||
+      (result.loggedIn === true && result.account?.id !== id)) {
+    entry.loginIssue = "login_expired";
+    ctx.state.set("state", JSON.stringify(snapshot));
+    return { pause: true, error: result.error || (result.loggedIn === false ? "login_expired" : "account_changed") };
+  }
+  if (result.error) return { error: result.error };
+  if (result.loggedIn !== true || !result.sections || !result.failures) return { error: "invalid_result" };
+  const now = Date.now();
+  entry.account = result.account;
+  entry.verifiedAt = now;
+  delete entry.loginIssue;
+  entry.sections ||= {};
+  for (const [sectionId, section] of Object.entries(result.sections)) {
+    if (!section.rows.length && entry.sections[sectionId]?.section?.rows?.length) {
+      result.failures[sectionId] = "empty_result";
+      continue;
+    }
+    entry.sections[sectionId] = { savedAt: now, section };
+  }
+  ctx.state.set("state", JSON.stringify(snapshot));
+  return { error: Object.values(result.failures)[0] || "", failures: result.failures };
 }
